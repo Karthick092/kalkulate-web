@@ -1,0 +1,11 @@
+{
+  "bundle": "2026.12.02.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.02.1.zip",
+  "notes": "Sync across phone and web, better voice, subscription reminders",
+  "minNative": 12,
+  "apk": {
+    "code": 12,
+    "version": "1.0.12",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate.apk"
+  }
+}
