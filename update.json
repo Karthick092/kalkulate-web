@@ -1,8 +1,8 @@
 {
-  "bundle": "2026.12.03.4",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.4.zip",
-  "checksum": "a975aa31170c65ccacbbdbf80bc441ed3954ecb6f7ed4787be95744a3f9454d9",
-  "notes": "Fixes install errors, mic, notifications and updates. New Planner design.",
+  "bundle": "2026.12.03.5",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.5.zip",
+  "checksum": "08b8f5751cde3f87a8f05f167154c980e1170134a9508fe375e787ad55e71dc5",
+  "notes": "New example text in the Money box",
   "minNative": 16,
   "apk": {
     "code": 16,

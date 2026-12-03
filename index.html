@@ -36,6 +36,7 @@ section.view{display:grid;gap:14px}
 .qcard h2{font-size:15px;color:var(--soft);font-weight:700;margin-bottom:8px}
 .inrow{display:flex;gap:8px}
 .qin{flex:1;min-width:0;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font-size:15px;text-overflow:ellipsis;background:var(--field)}
+.qin::placeholder{font-size:14px;color:#8a80a6}
 .qin:focus{border-color:var(--blue);outline:none}
 .iconb{width:54px;height:54px;border-radius:14px;border:0;background:var(--bsoft);color:var(--bink);display:grid;place-items:center;flex:none}
 .iconb.on{background:var(--red);color:#fff;animation:lp 1.4s infinite}
@@ -332,7 +333,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard wide" data-q="money" autocomplete="off">
     <h2>Money in &amp; out</h2>
     <div class="inrow">
-      <input class="qin" id="q-money" placeholder="tea 10 · salary 45000" enterkeyhint="done" aria-label="Add spending or income">
+      <input class="qin" id="q-money" placeholder="dinner 500 at 10pm" enterkeyhint="done" aria-label="Add spending or income">
       <button type="button" class="iconb qmic" data-target="q-money" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -582,7 +583,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.03.4"</script>
+<script>window.KAL_BUNDLE="2026.12.03.5"</script>
 <script src="native.js"></script>
 <script>
 {
