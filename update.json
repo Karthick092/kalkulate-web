@@ -1,7 +1,7 @@
 {
-  "bundle": "2026.12.02.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.02.1.zip",
-  "notes": "Sync across phone and web, better voice, subscription reminders",
+  "bundle": "2026.12.03.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.1.zip",
+  "notes": "Fixes the mic and 6 am / 6 pm notifications",
   "minNative": 12,
   "apk": {
     "code": 12,

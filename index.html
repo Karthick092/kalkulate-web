@@ -558,7 +558,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.02.1"</script>
+<script>window.KAL_BUNDLE="2026.12.03.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1747,6 +1747,8 @@ $("#ntest")&&$("#ntest").addEventListener("click",testNotif);
 $("#nperm")&&$("#nperm").addEventListener("click",askNotif);
 async function nativeInit(){
   document.documentElement.classList.add("native");
+  try{setupNativeMic()}catch(e){console.error("mic setup",e)}
+  try{if(!KN.LocalNotifications)throw new Error("notifications module missing");
   const LN=KN.LocalNotifications;
   try{await LN.createChannel({id:"planner",name:"Planner (6 am / 6 pm)",description:"Today's tasks and what is still pending",importance:4,visibility:1});
       await LN.createChannel({id:"dues",name:"Dues (6 am / 6 pm)",description:"Money to receive or pay",importance:4,visibility:1});
@@ -1759,7 +1761,7 @@ async function nativeInit(){
   KN.App.addListener("backButton",()=>{if(vs){stopVoice();return}const open=[...document.querySelectorAll(".sheet")].filter(s=>!s.hidden);
     if(open.length){const top=open.find(s=>s.classList.contains("pop"))||open[open.length-1];top.hidden=true;if(top.id==="detSheet")detId=null;return}
     if(tab!=="money"){show("money");return}KN.App.exitApp()});
-  setupNativeMic();
+  }catch(e){console.error("native setup",e);toast("Notifications couldn't start: "+(e&&e.message||e),{noUndo:true})}
 }
 if(isNative)nativeInit();
 /* ================= in-app updates =================
