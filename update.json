@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.03.3",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.3.zip",
-  "checksum": "2ecebad8145e1090e12d1ea50f3eaac84fb490a7f9fcd11b5831395f8e6dd697",
-  "notes": "Fixes the mic, notifications and updates. New Planner design.",
-  "minNative": 15,
+  "bundle": "2026.12.03.4",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.4.zip",
+  "checksum": "a975aa31170c65ccacbbdbf80bc441ed3954ecb6f7ed4787be95744a3f9454d9",
+  "notes": "Fixes install errors, mic, notifications and updates. New Planner design.",
+  "minNative": 16,
   "apk": {
-    "code": 15,
-    "version": "1.0.15",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.15.apk"
+    "code": 16,
+    "version": "1.0.16",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.16.apk"
   }
 }
