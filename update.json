@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.03.5",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.5.zip",
-  "checksum": "08b8f5751cde3f87a8f05f167154c980e1170134a9508fe375e787ad55e71dc5",
-  "notes": "New example text in the Money box",
+  "bundle": "2026.12.03.6",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.6.zip",
+  "checksum": "6765e3d9f1fd0d147cab7d1d2e437750f2bb5ee11777a35bf7f1a48c8c5b4648",
+  "notes": "New Money home, cleaner header, better list scanning",
   "minNative": 16,
   "apk": {
-    "code": 17,
-    "version": "1.0.17",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.17.apk"
+    "code": 18,
+    "version": "1.0.18",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.18.apk"
   }
 }
