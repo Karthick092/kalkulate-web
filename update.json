@@ -1,7 +1,7 @@
 {
-  "bundle": "2026.12.03.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.1.zip",
-  "notes": "Fixes the mic and 6 am / 6 pm notifications",
+  "bundle": "2026.12.03.2",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.2.zip",
+  "notes": "New Planner overview and task cards, cleaner text sizes",
   "minNative": 12,
   "apk": {
     "code": 12,

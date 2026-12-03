@@ -35,7 +35,7 @@ section.view{display:grid;gap:14px}
 .seg.small button{min-height:36px;font-size:14px}
 .qcard h2{font-size:15px;color:var(--soft);font-weight:700;margin-bottom:8px}
 .inrow{display:flex;gap:8px}
-.qin{flex:1;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:17px;background:var(--field)}
+.qin{flex:1;min-width:0;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font-size:15px;text-overflow:ellipsis;background:var(--field)}
 .qin:focus{border-color:var(--blue);outline:none}
 .iconb{width:54px;height:54px;border-radius:14px;border:0;background:var(--bsoft);color:var(--bink);display:grid;place-items:center;flex:none}
 .iconb.on{background:var(--red);color:#fff;animation:lp 1.4s infinite}
@@ -101,7 +101,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:700;padding:10px 0;
 .wdh small{font-weight:600;color:var(--soft);font-size:13px}
 .wday.today .wdh{color:var(--blue)}
 .dayadd{display:flex;gap:6px;margin-top:6px}
-.dayadd input{flex:1;height:42px;border:1px dashed var(--line);border-radius:12px;background:none;padding:0 12px;font-size:16px}
+.dayadd input{flex:1;min-width:0;height:42px;border:1px dashed var(--line);border-radius:12px;background:none;padding:0 12px;font-size:15px}
 .dayadd input:focus{border-style:solid;border-color:var(--blue);outline:none;background:var(--field)}
 .dayadd button{height:42px;border:0;border-radius:12px;background:var(--bsoft);color:var(--bink);font-weight:800;padding:0 14px}
 footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:13px;padding:0 4px}
@@ -133,7 +133,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .chips.center{justify-content:center;margin-top:8px}
 .chips button{min-height:42px;border:1px solid var(--line);border-radius:999px;background:var(--field);padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--bsoft);border-color:var(--blue);color:var(--bink)}
-.field{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--field);font-size:16px}
+.field{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--field);font-size:15px}
 textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 .field:focus{border-color:var(--blue);outline:none}
 .field.ask{border:2px solid var(--amber);background:#fff8eb}
@@ -284,6 +284,33 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 .cchip button{width:32px;height:32px;border:0;background:none;border-radius:50%;font-size:18px;color:var(--soft)}
 @media(min-width:900px){#v-money{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#v-money>.wide{grid-column:1/-1}#v-money>.tall{grid-row:span 2}}
 @media(max-width:420px){.chart{grid-template-columns:minmax(0,1fr)}#pie{max-width:180px;margin:0 auto}.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.tov{border-radius:26px;padding:18px 16px 16px;color:#fff;background:linear-gradient(150deg,#7c3aed 0%,#5b21b6 55%,#3b0f8a 100%);box-shadow:0 18px 34px -20px #4c1d95;display:grid;gap:12px}
+.tovh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.tovh small{opacity:.85;font-size:13px}.tovh h2{font-size:22px;color:#fff;margin:2px 0}
+.tovsub{margin:0;font-size:14px;opacity:.9}
+.tring{width:72px;height:72px;position:relative;display:grid;place-items:center}.tring svg{position:absolute;inset:0;width:100%;height:100%}.tring span{font-weight:800;font-size:16px}
+.tovl{margin:4px 0 0;font-size:15px;font-weight:700;opacity:.95}
+.tovg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tovt{border:0;border-radius:16px;background:#fff;color:#2a1a4a;text-align:left;padding:12px;display:grid;gap:2px;min-height:76px;align-content:center}
+.tovt b{font-size:22px;line-height:1.1}.tovt span{font-size:13px;color:#6b5f86}
+.tovt.red b{color:#c0262d}.tovt[aria-pressed=true]{outline:3px solid #c4b5fd;outline-offset:-3px;background:#f3eeff}
+.pchips button{min-height:40px;font-size:14px;padding:0 14px}
+.tcount{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;font-size:16px}.tcount small{color:var(--soft);font-size:13px}
+.tlist{display:grid;gap:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 12px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.tcard.tlate{border-color:#f3c2c4}
+.tmain2{border:0;background:none;color:inherit;text-align:left;padding:0;display:grid;gap:8px;min-width:0}
+.ttl{font-size:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.tcard.tdone .ttl{text-decoration:line-through;color:var(--soft)}
+.tpills{display:flex;gap:6px;flex-wrap:wrap}
+.tp{border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;border:1px solid transparent}
+.tp.now{background:#efe7ff;color:#5b21b6;border-color:#d9c8ff}.tp.soon{background:#e7f0ff;color:#1d4ed8;border-color:#c9dbff}.tp.up{background:#eef6f2;color:#14724f;border-color:#cbe8d9}
+.tp.bad{background:#fff0f0;color:#b42318;border-color:#f6c9c9}.tp.ok{background:#ecfdf3;color:#067647;border-color:#c5efd6}.tp.tag{background:var(--field);color:var(--ink);border-color:var(--line)}
+.tfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--soft);font-size:13px}
+.tdate{display:inline-flex;gap:5px;align-items:center}.tcd{font-weight:700;color:var(--blue)}.tcd.late{color:#b42318}
+.tchk{width:44px;height:44px;border-radius:50%;border:2px solid #d9c8ff;background:var(--card);color:transparent;display:grid;place-items:center}
+.tchk[aria-pressed=true]{background:#6c2bd9;border-color:#6c2bd9;color:#fff}.tchk:active{transform:scale(.94)}
 .native a[href^="https://calendar.google.com"]{display:none!important}
 .nrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
@@ -305,7 +332,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard wide" data-q="money" autocomplete="off">
     <h2>Money in &amp; out</h2>
     <div class="inrow">
-      <input class="qin" id="q-money" placeholder="tea 10 at 10pm · salary 45000" enterkeyhint="done" aria-label="Add spending or income">
+      <input class="qin" id="q-money" placeholder="tea 10 · salary 45000" enterkeyhint="done" aria-label="Add spending or income">
       <button type="button" class="iconb qmic" data-target="q-money" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -327,7 +354,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard" data-q="due" autocomplete="off">
     <h2>Receive &amp; pay</h2>
     <div class="inrow">
-      <input class="qin" id="q-due" placeholder="lent 2000 to Suresh, returns 5 Dec" enterkeyhint="done" aria-label="Add lending or borrowing">
+      <input class="qin" id="q-due" placeholder="lent 2000 to Suresh, 5 Dec" enterkeyhint="done" aria-label="Add lending or borrowing">
       <button type="button" class="iconb qmic" data-target="q-due" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -352,21 +379,16 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 
 <!-- ============ PLANNER ============ -->
 <section class="view" id="v-plan" hidden>
-  <div class="pgreet"><small id="pdate"></small><h2 id="phello">Good morning!</h2></div>
-  <div class="prog" aria-live="polite">
-    <div><small>Today's progress</small><b id="pg-main">0 of 0 completed</b><p id="pg-sub">Add your first task for today.</p></div>
-    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgb(255 255 255/.12)" stroke-width="10"/><circle id="pg-arc" cx="50" cy="50" r="42" fill="none" stroke="#a78bfa" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><span id="pg-pct">0%</span></div>
-    <div class="pfoot"><span class="po" id="pg-pend">0 pending</span><span class="pg" id="pg-done">0 done this week</span></div>
-  </div>
-  <div class="pstats">
-    <button class="pst" data-pv="today"><span class="pi o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="ps-pend">0</b><small>Pending</small></button>
-    <button class="pst" data-pv="done"><span class="pi g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b id="ps-done">0</b><small>Done</small></button>
-    <button class="pst" data-pv="overdue"><span class="pi r"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></span><b id="ps-over">0</b><small>Overdue</small></button>
+  <div class="tov" aria-live="polite">
+    <div class="tovh"><div><small id="pdate"></small><h2 id="phello">Good morning!</h2><p class="tovsub" id="pg-main">0 of 0 done today</p></div>
+      <div class="ring tring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgb(255 255 255/.16)" stroke-width="10"/><circle id="pg-arc" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg><span id="pg-pct">0%</span></div></div>
+    <h3 class="tovl">Task overview</h3>
+    <div class="tovg"><button class="tovt " data-pv="all"><b id="ov-all">0</b><span>All tasks</span></button><button class="tovt " data-pv="today"><b id="ov-today">0</b><span>Today</span></button><button class="tovt " data-pv="upcoming"><b id="ov-up">0</b><span>Upcoming</span></button><button class="tovt " data-pv="week"><b id="ov-week">0</b><span>This week</span></button><button class="tovt red" data-pv="overdue"><b id="ov-over">0</b><span>Overdue</span></button><button class="tovt " data-pv="done"><b id="ov-done">0</b><span>Completed</span></button></div>
   </div>
   <form class="card qcard" data-q="plan" autocomplete="off">
     <h2>Tasks and reminders</h2>
     <div class="inrow">
-      <input class="qin" id="q-plan" placeholder="ARS Media website Monday" enterkeyhint="done" aria-label="Add a task">
+      <input class="qin" id="q-plan" placeholder="Call Terra tomorrow 4pm" enterkeyhint="done" aria-label="Add a task">
       <button type="button" class="iconb qmic" data-target="q-plan" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -374,9 +396,11 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
     <div class="qmore"><button type="button" class="qbtn" id="scanList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Scan a to-do list</button></div>
     <p class="hint err" id="h-plan" hidden></p>
   </form>
-  <div class="pchips" id="pchips" role="group" aria-label="Show tasks for">
+  <div class="pchips" id="pchips" role="group" aria-label="Show tasks">
+    <button data-v="all" aria-pressed="false">All</button>
     <button data-v="today" aria-pressed="true">Today <span id="pc-today">0</span></button>
     <button data-v="tomorrow" aria-pressed="false">Tomorrow <span id="pc-tomorrow">0</span></button>
+    <button data-v="upcoming" aria-pressed="false">Upcoming</button>
     <button data-v="week" aria-pressed="false">Week</button>
     <button data-v="overdue" aria-pressed="false" id="pc-overB">Overdue <span id="pc-overdue">0</span></button>
     <button data-v="done" aria-pressed="false">Done</button>
@@ -558,7 +582,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.03.1"</script>
+<script>window.KAL_BUNDLE="2026.12.03.2"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1471,12 +1495,15 @@ const tagLabel=t=>t.client||(t.tag==="personal"?"Personal":"Work");
 const TICN={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',rupee:'<path d="M7 5h10M7 9h10M7 5c5 0 7 2 7 4.5S12 14 8 14l7 6"/>',gift:'<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'};
 function taskIcon(t){const l=t.title.toLowerCase();const k=/\bcall|phone\b/.test(l)?"phone":/\bmeet|meeting|visit\b/.test(l)?"people":/\bpost|shoot|photo|reel|video\b/.test(l)?"camera":/website|hosting|design|seo|domain|app\b/.test(l)?"screen":/pay|payment|invoice|collect|money|bill/.test(l)?"rupee":/invite|wedding|birthday|gift|function/.test(l)?"gift":"list";
   return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TICN[k]}</svg>`}
-function stackCard(t,i,showDate){const now=Date.now(),late=!t.done&&(t.allDay?sod(t.at)<sod(now):t.at<now);
-  const when=(showDate?absDate(t.at)+" · ":"")+(t.allDay?"Any time":tm(t.at));
-  const meta=[t.client?`<span>${esc(t.client)}</span>`:`<span>${t.tag==="personal"?"Personal":"Work"}</span>`];
-  if(late)meta.push(`<span class="late" data-cd="${esc(t.id)}">${esc(cdText(t))}</span>`);else if(!t.done&&!t.allDay&&t.at-now<864e5)meta.push(`<span data-cd="${esc(t.id)}">${esc(cdText(t))}</span>`);
-  return `<div class="scard c${i%5} ${t.done?"sdone":""}"><span class="sic">${taskIcon(t)}</span><button class="smain" data-act="task" data-id="${esc(t.id)}"><span class="stt">${esc(t.title)}</span><span class="stm">${esc(when)}</span><span class="smeta">${meta.join("")}</span></button><button class="sgo" data-act="done" data-id="${esc(t.id)}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}
-const stack=(arr,showDate)=>`<div class="stk">${arr.map((t,i)=>stackCard(t,i,showDate)).join("")}</div>`;
+function stackCard(t,i,showDate){const now=Date.now(),today=sod(now),late=!t.done&&(t.allDay?sod(t.at)<today:t.at<now);
+  const st=t.done?["Done","ok"]:late?["Overdue","bad"]:sod(t.at)===today?["Today","now"]:sod(t.at)===addDays(today,1)?["Tomorrow","soon"]:["Upcoming","up"];
+  const when=(showDate||sod(t.at)!==today?absDate(t.at):"Today")+(t.allDay?"":" · "+tm(t.at));
+  const cd=!t.done&&!t.allDay&&(late||t.at-now<864e5)?`<span class="tcd ${late?"late":""}" data-cd="${esc(t.id)}">${esc(cdText(t))}</span>`:"";
+  return `<div class="tcard ${t.done?"tdone":""} ${late?"tlate":""}"><button class="tmain2" data-act="task" data-id="${esc(t.id)}"><span class="ttl">${esc(t.title)}</span>
+    <span class="tpills"><span class="tp ${st[1]}">${st[0]}</span><span class="tp tag">${esc(tagLabel(t))}</span></span>
+    <span class="tfoot"><span class="tdate"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${esc(when)}</span>${cd}</span></button>
+    <button class="tchk" data-act="done" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}
+const stack=(arr,showDate)=>`<div class="tlist">${arr.map((t,i)=>stackCard(t,i,showDate)).join("")}</div>`;
 function planCard(t){const late=!t.done&&t.at<Date.now();
   return `<div class="pcard ${t.done?"pdone":late?"plate":""}"><button class="pmain" data-act="task" data-id="${esc(t.id)}"><span class="ptag ${t.client?"":t.tag}">${esc(tagLabel(t))}</span><b class="ptime">${esc(tm(t.at))}</b><span class="pcd" data-cd="${esc(t.id)}">${esc(cdText(t))}</span><span class="ptitle">${esc(t.title)}</span></button><button class="pbtn" data-act="done" data-id="${esc(t.id)}">${t.done?"Undo":"✓ Done"}</button></div>`}
 function planRow(t,showDate){const over=!t.done&&(t.allDay?sod(t.at)<sod(Date.now()):t.at<Date.now());
@@ -1485,7 +1512,7 @@ function dayBlock(ds,openDues){const de=addDays(ds,1),all=list("task").filter(t=
   const timed=all.filter(t=>!t.allDay).sort((a,b)=>a.at-b.at),any=all.filter(t=>t.allDay).sort((a,b)=>(a.done-b.done)||a.title.localeCompare(b.title));
   const done=all.filter(t=>t.done).length,dd=openDues.filter(d=>d.due>=ds&&d.due<de),isT=ds===sod(Date.now());
   const rin=dd.filter(d=>d.dir==="in").reduce((a,d)=>a+leftOf(d),0),rout=dd.filter(d=>d.dir==="out").reduce((a,d)=>a+leftOf(d),0);
-  let h=`<h2 class="big">${isT?"Check your<br>schedule today":"Tomorrow's<br>schedule"}</h2><div class="phead"><small>${esc(new Date(ds).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}))}</small><small>${all.length?`${done} of ${all.length} done`:""}</small></div>`;
+  let h=`<div class="tcount"><b>${isT?"Today":"Tomorrow"} · ${esc(new Date(ds).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))}</b><small>${all.length?`${done} of ${all.length} done`:""}</small></div>`;
   const ordered=[...timed.filter(t=>!t.done),...any.filter(t=>!t.done),...timed.filter(t=>t.done),...any.filter(t=>t.done)];
   if(ordered.length)h+=stack(ordered,false);
   if(!all.length)h+=`<p class="empty">Nothing planned ${isT?"today":"tomorrow"}. Add something below or say it into the mic above.</p>`;
@@ -1499,18 +1526,21 @@ function renderPlan(openTasks,openDues,today){
   for(const b of document.querySelectorAll("#pchips button"))b.setAttribute("aria-pressed",String(b.dataset.v===pv));
   $("#weekCard").hidden=pv!=="week";
   let h="";
-  if(pv==="today"){if(over.length)h+=`<div class="psub red">Overdue</div>${stack(over,true)}`;h+=dayBlock(today,openDues)}
+  if(pv==="today"){if(over.length)h+=`<div class="tcount"><b style="color:#b42318">Overdue · ${over.length}</b></div>${stack(over,true)}<div style="height:12px"></div>`;h+=dayBlock(today,openDues)}
   else if(pv==="tomorrow")h=dayBlock(addDays(today,1),openDues);
-  else if(pv==="overdue")h=over.length?`<h2 class="big">Overdue</h2>${stack(over,true)}`:`<p class="empty">Nothing overdue. Well done.</p>`;
-  else if(pv==="done"){const dn=list("task").filter(t=>t.done).sort((a,b)=>(b.doneTs||b.at)-(a.doneTs||a.at)).slice(0,60);h=dn.length?`<h2 class="big">Completed</h2>${stack(dn,true)}`:`<p class="empty">Tasks you finish show up here.</p>`}
+  else if(pv==="overdue")h=over.length?`<div class="tcount"><b>${over.length} overdue</b></div>${stack(over,true)}`:`<p class="empty">Nothing overdue. Well done.</p>`;
+  else if(pv==="all"){const a=list("task").filter(t=>!t.done).sort((x,y)=>x.at-y.at);h=`<div class="tcount"><b>${a.length} open task${a.length===1?"":"s"}</b></div>`+(a.length?stack(a,true):`<p class="empty">No open tasks. Add one above.</p>`)}
+  else if(pv==="upcoming"){const a=openTasks.filter(t=>sod(t.at)>today).sort((x,y)=>x.at-y.at);h=`<div class="tcount"><b>${a.length} upcoming</b></div>`+(a.length?stack(a,true):`<p class="empty">Nothing planned after today yet.</p>`)}
+  else if(pv==="done"){const dn=list("task").filter(t=>t.done).sort((a,b)=>(b.doneTs||b.at)-(a.doneTs||a.at)).slice(0,60);h=dn.length?`<div class="tcount"><b>Completed</b></div>${stack(dn,true)}`:`<p class="empty">Tasks you finish show up here.</p>`}
   $("#pview").innerHTML=h;
   { const hr=new Date().getHours();$("#phello").textContent=hr<12?"Good morning!":hr<17?"Good afternoon!":"Good evening!";$("#pdate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
     const td=list("task").filter(t=>sod(t.at)===today),tdone=td.filter(t=>t.done).length,pct=td.length?Math.round(tdone/td.length*100):0;
-    $("#pg-main").textContent=`${tdone} of ${td.length} completed`;$("#pg-pct").textContent=pct+"%";$("#pg-arc").setAttribute("stroke-dashoffset",String(263.9*(1-pct/100)));
-    $("#pg-sub").textContent=!td.length?"Nothing planned yet. Add your first task below.":pct===100?"All done for today. Great work!":`${pct}% done. Keep going!`;
+    $("#pg-main").textContent=td.length?`${tdone} of ${td.length} done today`:"Nothing planned today";$("#pg-pct").textContent=pct+"%";$("#pg-arc").setAttribute("stroke-dashoffset",String(263.9*(1-pct/100)));
     const ws=mondayOf(Date.now()),wk=list("task").filter(t=>t.at>=ws&&t.at<addDays(ws,7));
-    $("#pg-pend").textContent=`${td.length-tdone} pending today`;$("#pg-done").textContent=`${wk.filter(t=>t.done).length} done this week`;
-    $("#ps-pend").textContent=td.length-tdone;$("#ps-done").textContent=list("task").filter(t=>t.done&&sod(t.doneTs||t.at)===today).length;$("#ps-over").textContent=over.length;
+    const opn=list("task").filter(t=>!t.done);
+    $("#ov-all").textContent=opn.length;$("#ov-today").textContent=td.length-tdone;$("#ov-up").textContent=opn.filter(t=>sod(t.at)>today).length;
+    $("#ov-week").textContent=wk.filter(t=>!t.done).length;$("#ov-over").textContent=over.length;$("#ov-done").textContent=list("task").filter(t=>t.done).length;
+    for(const b of document.querySelectorAll(".tovt"))b.setAttribute("aria-pressed",String(b.dataset.pv===pv));
     const per=[...Array(7)].map((_,i)=>{const ds=addDays(ws,i),a=list("task").filter(t=>t.at>=ds&&t.at<addDays(ds,1));return {ds,n:a.length,d:a.filter(t=>t.done).length}});const mx=Math.max(1,...per.map(x=>x.n));
     $("#wbars").innerHTML=per.map(x=>`<button class="wbar ${x.ds===today?"today":""}" data-pv="week" aria-label="${esc(new Date(x.ds).toLocaleDateString("en-IN",{weekday:"long"}))}: ${x.d} of ${x.n} done"><i><u style="height:${Math.round(x.n/mx*100)}%"></u><em style="height:${x.n?Math.max(7,Math.round(x.d/mx*100)):0}%"></em></i>${esc(new Date(x.ds).toLocaleDateString("en-IN",{weekday:"short"}))}</button>`).join("") }
   if(pv==="week"){const ws=weekStart,we=addDays(ws,7);
