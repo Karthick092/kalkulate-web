@@ -64,8 +64,10 @@ section.view{display:grid;gap:14px}
 .inc{color:var(--green)!important}.out{color:var(--red)!important}.over{color:var(--red)!important;font-weight:700}
 .empty{color:var(--soft);padding:10px 0;margin:0;font-size:14px}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.dayh{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;font-weight:700;padding:12px 2px 4px;border-bottom:1px solid var(--line)}
-.ent{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;text-align:left;min-height:56px}
+.dayh{display:flex;justify-content:space-between;align-items:center;color:#6c2bd9;font-size:15px;font-weight:800;letter-spacing:.01em;padding:8px 12px;margin:22px 0 6px;background:#f3eeff;border-radius:12px;border:0}
+.dayh:first-child{margin-top:6px}
+.dayh .amt{color:#4b1da8;font-weight:800}
+.ent{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 6px;text-align:left;min-height:56px}
 .ent b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ent small{color:var(--soft);font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -330,6 +332,11 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 .hsplit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
 .hsplit small{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:700}
 .hsplit b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.hsplit b.e{color:#0e9f6e}.hsplit b.l{color:#d97706}.hsplit b.over{color:#b42318}
+
+#confirmSheet{place-items:center}
+#confirmSheet>*{width:min(360px,100%);border-radius:24px;text-align:center}
+#cfm-s{text-align:center}
+.cfm-ic{width:56px;height:56px;border-radius:50%;background:#fff0f0;color:#c0262d;display:grid;place-items:center;margin:0 auto 4px}
 .native a[href^="https://calendar.google.com"]{display:none!important}
 .nrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
@@ -597,14 +604,15 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 <datalist id="clientlist"></datalist>
 <div class="sheet pop" id="confirmSheet" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfm-t">
  <div class="card" style="width:min(420px,100%);display:grid;gap:16px;text-align:center">
-  <h2 id="cfm-t" style="font-size:19px">Are you sure you want to delete this?</h2>
+  <div class="cfm-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></div>
+  <h2 id="cfm-t" style="font-size:19px;text-align:center">Are you sure you want to delete?</h2>
   <p class="sub" id="cfm-s"></p>
-  <div class="grid2"><button type="button" class="ghost" id="cfm-no" style="min-height:50px">Cancel</button><button type="button" class="btn" id="cfm-yes" style="min-height:50px;background:var(--red)">Delete</button></div>
+  <div class="grid2"><button type="button" class="ghost" id="cfm-no" style="min-height:50px">Cancel</button><button type="button" class="btn" id="cfm-yes" style="min-height:50px;background:var(--red)">Confirm</button></div>
  </div>
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.03.6"</script>
+<script>window.KAL_BUNDLE="2026.12.03.7"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -622,7 +630,7 @@ const REASONS={in:[["lent","Lent money"],["work","Work payment"],["shared","Shar
 const METHODS=["UPI","Cash","Bank Transfer","Other"];
 const RL={lent:"Lent",borrowed:"Borrowed",shared:"Shared bill",work:"Work payment",bill:"Bill / vendor",other:"Other"};
 const KW={
-"Food & Dining":["t","tea","chai","coffee","pani puri","panipuri","golgappa","chaat","bhel","sev puri","masala puri","samosa","vada","vadai","idli","dosa","dosai","uttapam","pongal","poori","puri","chapati","roti","parotta","porotta","biryani","briyani","meals","thali","lunch","dinner","breakfast","tiffin","snacks","snack","juice","lassi","buttermilk","milkshake","shake","ice cream","cake","sweets","biscuit","chocolate","pizza","burger","sandwich","fries","noodles","fried rice","shawarma","momos","puff","bajji","bonda","pakoda","kothu","chicken","mutton","fish","restaurant","hotel","mess","canteen","bakery","swiggy","zomato","kfc","mcdonalds","dominos","food","coconut","sugarcane","popcorn","maggi","vada pav","pav bhaji","kulfi","falooda","soda","water bottle","grocery","groceries","vegetables","vegetable","veggies","milk","rice","dal","oil","sugar","atta","flour","fruits","fruit","banana","eggs","bread","curd","onion","tomato","potato","ghee","butter","bigbasket","blinkit","zepto","instamart","dmart","supermarket","provision","kirana","ration"],
+"Food & Dining":["t","tea","chai","maska","bun maska","bun","malai","bakery","puff","egg puff","cake","biscuit","snacks","juice","lassi","sweet","sweets","coffee","pani puri","panipuri","golgappa","chaat","bhel","sev puri","masala puri","samosa","vada","vadai","idli","dosa","dosai","uttapam","pongal","poori","puri","chapati","roti","parotta","porotta","biryani","briyani","meals","thali","lunch","dinner","breakfast","tiffin","snacks","snack","juice","lassi","buttermilk","milkshake","shake","ice cream","cake","sweets","biscuit","chocolate","pizza","burger","sandwich","fries","noodles","fried rice","shawarma","momos","puff","bajji","bonda","pakoda","kothu","chicken","mutton","fish","restaurant","hotel","mess","canteen","bakery","swiggy","zomato","kfc","mcdonalds","dominos","food","coconut","sugarcane","popcorn","maggi","vada pav","pav bhaji","kulfi","falooda","soda","water bottle","grocery","groceries","vegetables","vegetable","veggies","milk","rice","dal","oil","sugar","atta","flour","fruits","fruit","banana","eggs","bread","curd","onion","tomato","potato","ghee","butter","bigbasket","blinkit","zepto","instamart","dmart","supermarket","provision","kirana","ration"],
 Transport:["auto","rickshaw","bus","train","metro","uber","ola","rapido","cab","taxi","parking","toll","ticket","fastag","petrol","diesel","fuel","cng"],
 Travel:["flight","flights","hotel","hotel booking","room booking","oyo","vacation","holiday","tour","trip","makemytrip","goibibo","resort","airbnb","bus booking","train booking","irctc"],
 "Bills & Utilities":["electricity","eb","eb bill","current bill","recharge","mobile recharge","phone bill","wifi","internet","broadband","gas cylinder","cylinder","lpg","water bill","dth","jio","airtel","bsnl","subscription"],
@@ -718,6 +726,7 @@ function guess(name,type){
   const k=norm(name);if(type!=="income"&&learned[k]&&ECN.includes(learned[k]))return learned[k];
   const n=" "+k+" ";let best=null,len=0;
   for(const [c,ws] of Object.entries(type==="income"?IKW:KW))for(const w of ws)if(w.length>len&&n.includes(" "+w+" ")){best=c;len=w.length}
+  if(!best&&type!=="income")for(const [c,ws] of Object.entries(KW))for(const w of ws)if(w.length>=5&&!w.includes(" ")&&w.length>len&&n.includes(" "+w)){best=c;len=w.length} /* "maskamalan" starts with "maska" */
   return best;
 }
 const W={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
@@ -837,7 +846,7 @@ function fixNames(text){if(!text||!clients)return text;let out=String(text);
 function canonName(n){if(!n)return n;let best=null,bs=0;for(const [al,nm] of aliasPairs()){const sc=simi(n,al);if(sc>bs){bs=sc;best=nm}}return best&&bs>=.8?best:n}
 function findClient(text){const low=normP(text);let best="";for(const nm of allNames()){if(low.includes(normP(nm))&&nm.length>best.length)best=nm}return best}
 function renderClients(){if(!clients)return;const dl=$("#clientlist");if(dl)dl.innerHTML=allNames().map(n=>`<option value="${esc(n)}">`).join("");
-  const cl=$("#clist");if(cl)cl.innerHTML=clients.map((c,i)=>`<div class="crow"><div><b>${esc(c.name)}</b>${c.aliases.length?`<small>Also heard as: ${esc(c.aliases.join(", "))}</small>`:""}</div><button type="button" class="cx" data-ci="${i}" aria-label="Remove ${esc(c.name)}">×</button></div>`).join("")||'<p class="empty">No names yet.</p>'}
+  const cl=$("#clist");if(cl)cl.innerHTML=clients.map((c,i)=>`<div class="crow"><div><b>${esc(c.name)}</b>${c.aliases.length?`<small>Also heard as: ${esc(c.aliases.join(", "))}</small>`:""}</div><button type="button" class="cx trash" data-ci="${i}" aria-label="Remove ${esc(c.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>`).join("")||'<p class="empty">No names yet.</p>'}
 $("#gear").addEventListener("click",()=>{renderClients();$("#clientSheet").hidden=false;setTimeout(()=>$("#c-new").focus(),40)});
 $("#clientf").addEventListener("submit",e=>{e.preventDefault();const v=$("#c-new").value.trim();const al=$("#c-alias").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);if(v){addClient(v,al);$("#c-new").value="";$("#c-alias").value="";renderClients();toast(`${v} added`,{noUndo:true})}});
 $("#clist").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const i=+b.dataset.ci;confirmDelete(clientName(clients[i]),()=>{clients.splice(i,1);saveClients();renderClients()})});
@@ -1158,7 +1167,15 @@ function analyzeMoney(raw){
   if(sm&&sm.index>0){share={who:PRON.test(sm[1].trim())?"":canonName(cap(restoreCase(sm[1].trim(),sm[0]))),amt:sm[2]?parseFloat(sm[2]):0,tail:sm[3]||""};body=body.slice(0,sm.index)}
   const type=!share&&/\b(salary|received|got paid|income|credited|refund|earned|cashback|stipend|client paid|dividend|interest|commission|rent received)\b/.test(l)?"income":"expense";
   const sb=type==="expense"?subInfo(body):null;if(sb&&sb.cut)body=clean(body).replace(sb.cut," ").replace(/\s+/g," ").trim();
-  const w=parseWhen(body,true);const {out,noAmt,back}=parseItems(w?w.rest:body);
+  /* voice fixes: (1) the number next to "rupees/rs/₹" is the amount, never a date;
+     (2) "December 10 a.m." means 10 a.m. this month, not 10 December at 10 a.m. */
+  let amtLock=null;{const m=body.match(/(?:₹|\brs\.?|\brupees?|\binr)\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|inr)\b/i);
+    if(m){amtLock=(m[1]||m[2]).replace(/,/g,"");body=body.replace(m[0]," zqamtzq ")}}
+  {const MON="jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";const r=new RegExp(`\\b(${MON})[a-z]*\\.?\\s+(\\d{1,2})\\s*(a\\.?\\s*m\\.?|p\\.?\\s*m\\.?)(?=\\s|$|[,.])`,"i");const m=body.match(r);
+    if(m){const mi=MON.split("|").indexOf(m[1].toLowerCase().slice(0,3));const otherDay=new RegExp(`\\b\\d{1,2}(st|nd|rd|th)?\\s+${m[1]}|${m[1]}[a-z]*\\.?\\s+\\d{1,2}(st|nd|rd|th)?\\s+\\d{1,2}\\s*[ap]`,"i").test(body);
+      if(!otherDay&&mi===new Date().getMonth())body=body.replace(m[0]," at "+m[2]+" "+m[3].replace(/[\s.]/g,""))}}
+  const w=parseWhen(body,true);let rest=w?w.rest:body;if(amtLock)rest=rest.replace(/zqamtzq/i," "+amtLock+" rupees ");rest=rest.replace(/\b(a\.?\s?m\.?|p\.?\s?m\.?)(?=\s|$)/gi," ");body=body.replace(/zqamtzq/i,amtLock||"");
+  const {out,noAmt,back}=parseItems(rest);
   const ts=w?w.ts:Date.now()-(back?864e5:0);
   const items=out.filter(o=>o.amount>0).map(o=>{const nm=cap(restoreCase(o.name,text));return {name:nm,amount:Math.round(o.amount*100)/100,category:sb&&out.length===1?sb.cat:guess(o.name,type)}});
   if(sb&&items.length===1)items[0].name=sb.svc+" subscription";if(sb&&!items.length&&noAmt.length)noAmt[0]=sb.svc+" subscription";
@@ -1346,13 +1363,13 @@ function openTx(tx,draft){
   $("#a-amt").value=d.amount||"";$("#a-name").value=d.name;$("#a-note").value=d.note||"";$("#a-ts").value=toIn(d.ts);
   const pb=tx?docs.get("d_"+tx.id):null;setSw($("#a-pb"),pb);$("#a-pbF").hidden=!pb;$("#a-who").value=pb?pb.who:"";$("#a-share").value=pb&&pb.amount!==tx.amount?pb.amount:"";$("#a-pbDue").value=pb?dayStr(pb.due):"";$("#a-pbDue").classList.remove("ask");
   setSw($("#a-rec"),tx&&tx.recurring);$("#a-rec").disabled=!!(tx&&tx.parent);
-  catTouched=!!tx||!!(draft&&draft.category&&!["Other","Business Income"].includes(draft.category));amtTouched=!!tx;tsTouched=!!tx||!!(draft&&draft.ts);delArm=false;$("#a-del").hidden=!tx;$("#a-del").textContent="Delete";
+  catTouched=!!tx||!!(draft&&draft.category&&!["Other","Business Income"].includes(draft.category));amtTouched=!!tx;tsTouched=!!tx||!!(draft&&draft.ts);delArm=false;$("#a-del").hidden=!tx;
   const ask=(draft&&draft.ask)||[];$("#a-cat").classList.toggle("ask",ask.includes("category"));$("#a-amt").classList.toggle("ask",ask.includes("amount"));
   syncType(d.type);if(ask.length)$("#txh").textContent=ask.includes("category")?"Which category is this?":"How much was it?";
   $("#txSheet").hidden=false;$("#txSheet").scrollTop=0;if(!tx)setTimeout(()=>(ask.includes("category")?$("#a-cat button"):$("#a-amt")).focus(),40);
 }
 let delArm=false;
-$("#a-del").addEventListener("click",()=>{if(!editTx)return;const t=editTx;confirmDelete(`${t.name} · ${fmt(t.amount)}`,async()=>{close("#txSheet");if(docs.has("d_"+t.id))await del("d_"+t.id);await del(t.id);toast("Deleted",{noUndo:true})})});
+$("#a-del").addEventListener("click",()=>{if(!editTx)return;const t=editTx;confirmDelete(`${t.name} · ${fmt(t.amount)}`,async()=>{close("#txSheet");if(docs.has("d_"+t.id))await del("d_"+t.id);await del(t.id);toast("Removed",{noUndo:true})})});
 $("#txf").addEventListener("submit",async e=>{
   e.preventDefault();const amount=parseFloat($("#a-amt").value),ts=fromIn($("#a-ts").value),type=getSeg($("#a-type"));
   if(!(amount>0)){$("#a-amt").focus();$("#a-amt").placeholder="Amount?";return}if(ts==null)return;
@@ -1441,7 +1458,7 @@ function renderDetail(){const d=docs.get(detId);if(!d){$("#detSheet").hidden=tru
   h=h.map((e,i)=>({e,i})).sort((x,y)=>(x.e.ts-y.e.ts)||(x.i-y.i)).map(x=>x.e);$("#dt-tl").innerHTML=h.map(e=>tlRow(e,d)).join("");
 }
 $("#dt-pay").addEventListener("click",()=>{const d=docs.get(detId);if(d)openPay(d)});
-$("#dt-del").addEventListener("click",()=>{const d=docs.get(detId);if(!d)return;confirmDelete(`${d.who}${d.amount?" · "+fmt(d.amount):""}. Its timeline is deleted too.`,async()=>{close("#detSheet");detId=null;await del(d.id);toast("Deleted",{noUndo:true})})});
+$("#dt-del").addEventListener("click",()=>{const d=docs.get(detId);if(!d)return;confirmDelete(`${d.who}${d.amount?" · "+fmt(d.amount):""}. Its timeline is deleted too.`,async()=>{close("#detSheet");detId=null;await del(d.id);toast("Removed",{noUndo:true})})});
 $("#dt-edit").addEventListener("click",()=>{const d=docs.get(detId);if(d)openDue(d)});
 $("#dt-bad").addEventListener("click",async()=>{const d=docs.get(detId);if(!d)return;
   if(d.bad)await put({...d,bad:false,badTs:null,history:[...d.history,ev("unbad")]});
@@ -1493,7 +1510,7 @@ $("#taskf").addEventListener("submit",async e=>{e.preventDefault();const t=$("#t
   const cl=$("#t-client").value.trim();if(cl)addClient(cl);
   const o={id:editTask?editTask.id:uid("r_"),kind:"task",title:$("#t-title").value.trim()||"Task",at,allDay:!t,done:editTask?editTask.done:false,doneTs:editTask?editTask.doneTs:null,tag:cl?"work":(getSeg($("#t-tag"))||"work"),client:cl};
   const wasNew=!editTask;close("#taskSheet");await put(o);if(wasNew)formSaved();if(wasNew){last=[o];toast(`Planned: ${o.title} · ${whenLabel(at,o.allDay)}`,{cal:gcal(o.title,at,"",o.allDay)})}});
-$("#t-del").addEventListener("click",()=>{if(!editTask)return;const t=editTask;confirmDelete(t.title,async()=>{close("#taskSheet");await del(t.id);toast("Deleted",{noUndo:true})})});
+$("#t-del").addEventListener("click",()=>{if(!editTask)return;const t=editTask;confirmDelete(t.title,async()=>{close("#taskSheet");await del(t.id);toast("Removed",{noUndo:true})})});
 function close(s){$(s).hidden=true;if(s==="#detSheet")detId=null}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-close]");if(c){const s=c.closest(".sheet");s.hidden=true;if(s.id==="detSheet")detId=null}if(e.target.classList&&e.target.classList.contains("pop"))e.target.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const pops=[...document.querySelectorAll(".sheet.pop")].filter(s=>!s.hidden);if(pops.length){pops.forEach(s=>s.hidden=true);return}for(const s of document.querySelectorAll(".sheet"))s.hidden=true;detId=null});

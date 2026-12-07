@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.03.6",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.6.zip",
-  "checksum": "6765e3d9f1fd0d147cab7d1d2e437750f2bb5ee11777a35bf7f1a48c8c5b4648",
-  "notes": "New Money home, cleaner header, better list scanning",
+  "bundle": "2026.12.03.7",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.7.zip",
+  "checksum": "02d2426a1cfa58d6283b50d9fae4f4027b42ecb7f89ac7244b46039bdac77ce8",
+  "notes": "Bin icon with confirm, better voice dates, clearer transaction days",
   "minNative": 16,
   "apk": {
-    "code": 18,
-    "version": "1.0.18",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.18.apk"
+    "code": 19,
+    "version": "1.0.19",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.19.apk"
   }
 }
