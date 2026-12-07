@@ -355,7 +355,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard wide" data-q="money" autocomplete="off">
     <h2>Money in &amp; out</h2>
     <div class="inrow">
-      <input class="qin" id="q-money" placeholder="dinner 500 at 10pm" enterkeyhint="done" aria-label="Add spending or income">
+      <input class="qin" id="q-money" placeholder="Add expense" enterkeyhint="done" aria-label="Add spending or income">
       <button type="button" class="iconb qmic" data-target="q-money" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -383,7 +383,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard" data-q="due" autocomplete="off">
     <h2>Receive &amp; pay</h2>
     <div class="inrow">
-      <input class="qin" id="q-due" placeholder="lent 2000 to Suresh, 5 Dec" enterkeyhint="done" aria-label="Add lending or borrowing">
+      <input class="qin" id="q-due" placeholder="Add your due" enterkeyhint="done" aria-label="Add lending or borrowing">
       <button type="button" class="iconb qmic" data-target="q-due" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -417,7 +417,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   <form class="card qcard" data-q="plan" autocomplete="off">
     <h2>Tasks and reminders</h2>
     <div class="inrow">
-      <input class="qin" id="q-plan" placeholder="Call Terra tomorrow 4pm" enterkeyhint="done" aria-label="Add a task">
+      <input class="qin" id="q-plan" placeholder="Add task" enterkeyhint="done" aria-label="Add a task">
       <button type="button" class="iconb qmic" data-target="q-plan" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button type="submit" class="btn">Add</button>
     </div>
@@ -612,7 +612,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.03.7"</script>
+<script>window.KAL_BUNDLE="2026.12.07.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -630,7 +630,7 @@ const REASONS={in:[["lent","Lent money"],["work","Work payment"],["shared","Shar
 const METHODS=["UPI","Cash","Bank Transfer","Other"];
 const RL={lent:"Lent",borrowed:"Borrowed",shared:"Shared bill",work:"Work payment",bill:"Bill / vendor",other:"Other"};
 const KW={
-"Food & Dining":["t","tea","chai","maska","bun maska","bun","malai","bakery","puff","egg puff","cake","biscuit","snacks","juice","lassi","sweet","sweets","coffee","pani puri","panipuri","golgappa","chaat","bhel","sev puri","masala puri","samosa","vada","vadai","idli","dosa","dosai","uttapam","pongal","poori","puri","chapati","roti","parotta","porotta","biryani","briyani","meals","thali","lunch","dinner","breakfast","tiffin","snacks","snack","juice","lassi","buttermilk","milkshake","shake","ice cream","cake","sweets","biscuit","chocolate","pizza","burger","sandwich","fries","noodles","fried rice","shawarma","momos","puff","bajji","bonda","pakoda","kothu","chicken","mutton","fish","restaurant","hotel","mess","canteen","bakery","swiggy","zomato","kfc","mcdonalds","dominos","food","coconut","sugarcane","popcorn","maggi","vada pav","pav bhaji","kulfi","falooda","soda","water bottle","grocery","groceries","vegetables","vegetable","veggies","milk","rice","dal","oil","sugar","atta","flour","fruits","fruit","banana","eggs","bread","curd","onion","tomato","potato","ghee","butter","bigbasket","blinkit","zepto","instamart","dmart","supermarket","provision","kirana","ration"],
+"Food & Dining":["t","tea","chai","muskmelon","watermelon","fruit","fruits","banana","apple","mango","papaya","grapes","orange","guava","pineapple","pomegranate","maska","bun maska","bun","malai","bakery","puff","egg puff","cake","biscuit","snacks","juice","lassi","sweet","sweets","coffee","pani puri","panipuri","golgappa","chaat","bhel","sev puri","masala puri","samosa","vada","vadai","idli","dosa","dosai","uttapam","pongal","poori","puri","chapati","roti","parotta","porotta","biryani","briyani","meals","thali","lunch","dinner","breakfast","tiffin","snacks","snack","juice","lassi","buttermilk","milkshake","shake","ice cream","cake","sweets","biscuit","chocolate","pizza","burger","sandwich","fries","noodles","fried rice","shawarma","momos","puff","bajji","bonda","pakoda","kothu","chicken","mutton","fish","restaurant","hotel","mess","canteen","bakery","swiggy","zomato","kfc","mcdonalds","dominos","food","coconut","sugarcane","popcorn","maggi","vada pav","pav bhaji","kulfi","falooda","soda","water bottle","grocery","groceries","vegetables","vegetable","veggies","milk","rice","dal","oil","sugar","atta","flour","fruits","fruit","banana","eggs","bread","curd","onion","tomato","potato","ghee","butter","bigbasket","blinkit","zepto","instamart","dmart","supermarket","provision","kirana","ration"],
 Transport:["auto","rickshaw","bus","train","metro","uber","ola","rapido","cab","taxi","parking","toll","ticket","fastag","petrol","diesel","fuel","cng"],
 Travel:["flight","flights","hotel","hotel booking","room booking","oyo","vacation","holiday","tour","trip","makemytrip","goibibo","resort","airbnb","bus booking","train booking","irctc"],
 "Bills & Utilities":["electricity","eb","eb bill","current bill","recharge","mobile recharge","phone bill","wifi","internet","broadband","gas cylinder","cylinder","lpg","water bill","dth","jio","airtel","bsnl","subscription"],
@@ -1160,8 +1160,10 @@ async function addSubReminder(sb){
   if(dup)return;
   await put({id:uid("r_"),kind:"task",title,at:sb.end,allDay:true,done:false,doneTs:null,tag:sb.cat==="Entertainment"?"personal":"work",client:"",sub:true});
 }
+const SOUND_FIX=[[/\b(maskamalan|maskamelon|maska\s?malan|maska\s?melon|mask\s?melon|musk\s?melon|muskmelan|muskamelon)\b/gi,"muskmelon"],[/\bwater\s?melon\b/gi,"watermelon"]];
+function soundFix(t){for(const [r,w] of SOUND_FIX)t=t.replace(r,m=>m[0]===m[0].toUpperCase()?w[0].toUpperCase()+w.slice(1):w);return t}
 function analyzeMoney(raw){
-  const text=fixNames(String(raw||"").trim());if(!text)return null;const l=text.toLowerCase();
+  const text=fixNames(soundFix(String(raw||"").trim()));if(!text)return null;const l=text.toLowerCase();
   if(LOAN_RE.test(l))return {page:"due",routed:true,due:analyzeDue(text),text};
   let body=text,share=null;const sm=body.match(SHARE_RE);
   if(sm&&sm.index>0){share={who:PRON.test(sm[1].trim())?"":canonName(cap(restoreCase(sm[1].trim(),sm[0]))),amt:sm[2]?parseFloat(sm[2]):0,tail:sm[3]||""};body=body.slice(0,sm.index)}
@@ -1571,7 +1573,7 @@ function dayBlock(ds,openDues){const de=addDays(ds,1),all=list("task").filter(t=
   if(ordered.length)h+=stack(ordered,false);
   if(!all.length)h+=`<p class="empty">A clear ${isT?"day":"tomorrow"}. Add a task below.</p>`;
   if(dd.length)h+=`<button class="duelink" data-goto="due">Money ${isT?"today":"tomorrow"}: ${dd.length} due${rin?` · receive ${fmt(rin)}`:""}${rout?` · pay ${fmt(rout)}`:""} →</button>`;
-  h+=`<form class="dayadd" data-d="${ds}" style="margin-top:12px"><input id="da-${ds}" aria-label="Add a task for ${isT?"today":"tomorrow"}" placeholder="+ Add for ${isT?"today":"tomorrow"}"><button type="button" class="iconb qmic sm" data-target="da-${ds}" aria-label="Speak a task">${MICSVG}</button><button>Add</button></form>`;
+  h+=`<form class="dayadd" data-d="${ds}" style="margin-top:12px"><input id="da-${ds}" aria-label="Add a task for ${isT?"today":"tomorrow"}" placeholder="Add task"><button type="button" class="iconb qmic sm" data-target="da-${ds}" aria-label="Speak a task">${MICSVG}</button><button>Add</button></form>`;
   return h}
 function renderPlan(openTasks,openDues,today){
   const over=openTasks.filter(t=>sod(t.at)<today||(!t.allDay&&t.at<Date.now()&&sod(t.at)<today)).sort((a,b)=>a.at-b.at);
@@ -1607,12 +1609,13 @@ function renderPlan(openTasks,openDues,today){
       const ts_=wt.filter(t=>t.at>=ds&&t.at<de).sort((a,b)=>(a.done-b.done)||(a.allDay-b.allDay)||(a.at-b.at));
       html+=`<div class="wday ${isT?"today":""}"><div class="wdh"><span>${new Date(ds).toLocaleDateString("en-IN",{weekday:"long"})}${isT?" · Today":""}</span><small>${new Date(ds).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small></div>
         ${ts_.map(t=>planRow(t,false)).join("")}
-        <form class="dayadd" data-d="${ds}"><input id="da-${ds}" aria-label="Add for ${new Date(ds).toLocaleDateString("en-IN",{weekday:"long"})}" placeholder="+ Add for ${new Date(ds).toLocaleDateString("en-IN",{weekday:"short"})}"><button type="button" class="iconb qmic sm" data-target="da-${ds}" aria-label="Speak a task">${MICSVG}</button><button>Add</button></form></div>`}
+        <form class="dayadd" data-d="${ds}"><input id="da-${ds}" aria-label="Add for ${new Date(ds).toLocaleDateString("en-IN",{weekday:"long"})}" placeholder="Add task"><button type="button" class="iconb qmic sm" data-target="da-${ds}" aria-label="Speak a task">${MICSVG}</button><button>Add</button></form></div>`}
     $("#week").innerHTML=html}
 }
 setInterval(()=>{if(tab!=="plan")return;for(const el of document.querySelectorAll("[data-cd]")){const t=docs.get(el.dataset.cd);if(t){const v=cdText(t);if(el.textContent!==v)el.textContent=v;const card=el.closest(".pcard");if(card&&!t.done&&t.at<Date.now()&&!card.classList.contains("plate"))render()}}},1000);
 function fmtK(n){n=Math.round(n);return n>=1e5?"₹"+(n/1e5).toFixed(n>=1e6?0:1).replace(/\.0$/,"")+"L":n>=1e4?"₹"+(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":fmt(n)}
 function render(){
+  {const qd=document.getElementById("q-due");if(qd)qd.placeholder=dueDir==="out"?"Add your pay":"Add your due";}
   /* money */
   const ms=month.toLocaleString("en-IN",{month:"long",year:"numeric"});$("#mlabel").textContent=ms;
   const y=month.getFullYear(),mo=month.getMonth();

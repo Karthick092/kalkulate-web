@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.03.7",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.03.7.zip",
-  "checksum": "02d2426a1cfa58d6283b50d9fae4f4027b42ecb7f89ac7244b46039bdac77ce8",
-  "notes": "Bin icon with confirm, better voice dates, clearer transaction days",
+  "bundle": "2026.12.07.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.07.1.zip",
+  "checksum": "7f2d009297049fab7357bf8f11d5c95cff2ba136b447dd5bcfda5c175e149073",
+  "notes": "Clearer input boxes, muskmelon and fruits go to Food",
   "minNative": 16,
   "apk": {
-    "code": 19,
-    "version": "1.0.19",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.19.apk"
+    "code": 20,
+    "version": "1.0.20",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.20.apk"
   }
 }
