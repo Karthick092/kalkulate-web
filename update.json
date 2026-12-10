@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.10.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.10.1.zip",
-  "checksum": "dd597cb04246c42b9fb7e365c52f451f7351459987a7770247b845fb2bf55172",
-  "notes": "Track GPay and bank payments from SMS automatically",
-  "minNative": 21,
+  "bundle": "2026.12.07.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.07.1.zip",
+  "checksum": "7f2d009297049fab7357bf8f11d5c95cff2ba136b447dd5bcfda5c175e149073",
+  "notes": "Clearer input boxes, muskmelon and fruits go to Food",
+  "minNative": 16,
   "apk": {
-    "code": 21,
-    "version": "1.0.21",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.21.apk"
+    "code": 20,
+    "version": "1.0.20",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.20.apk"
   }
 }

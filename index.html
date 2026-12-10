@@ -339,20 +339,6 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 .cfm-ic{width:56px;height:56px;border-radius:50%;background:#fff0f0;color:#c0262d;display:grid;place-items:center;margin:0 auto 4px}
 .native a[href^="https://calendar.google.com"]{display:none!important}
 .nrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-.smsc{display:grid;gap:4px}.smsc .lhead{margin-bottom:4px}
-.smsn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#6c2bd9;color:#fff;font-size:13px;margin-left:6px;padding:0 7px;vertical-align:2px}
-.smsr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:8px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
-.smsb{grid-column:2/4;display:flex;justify-content:flex-end;gap:8px}
-.smsr:last-of-type{border-bottom:0}
-.smsi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800}.smsi.out{background:#fff0f0;color:#c0262d}.smsi.in{background:#ecfdf3;color:#067647}
-.smsm{min-width:0}.smsm b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smsm small{color:var(--soft);font-size:13px;white-space:nowrap}
-.smsa{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.smsa.in{color:#0e9f6e}
-.icx{width:34px;height:34px;border-radius:50%;border:0;background:var(--field);color:var(--soft);display:grid;place-items:center;padding:0}
-.smsok{height:36px;border-radius:18px;border:0;background:#6c2bd9;color:#fff;font-weight:700;padding:0 20px}
-.smsb .icx{height:36px;width:36px}
-.smsoff{background:linear-gradient(150deg,#f6f1ff,#efe7ff)}.smsh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
-.smsh b{display:block;font-size:16px}.smsh small{color:var(--soft);font-size:13.5px}.smsoff .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -377,7 +363,6 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
     <div class="qprev" id="pv-money" hidden aria-live="polite"></div>
     <p class="hint err" id="h-money" hidden></p>
   </form>
-  <div class="card" id="smsCard" hidden></div>
   <div class="card hero">
     <div class="hhead"><button class="nb sm" id="prev" aria-label="Previous month">‹</button><span class="mtitle" id="mlabel"></span><button class="nb sm" id="next" aria-label="Next month">›</button><span class="hbadge" id="h-badge" hidden></span></div>
     <b class="hbig" id="s-out">₹0</b>
@@ -602,7 +587,6 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
    <button type="button" class="ghost" id="pf-code">New recovery code</button>
    <form id="pf-codef" hidden style="display:grid;gap:8px"><input id="pr-pass" class="field" type="password" placeholder="Your password" autocomplete="current-password"><button class="btn" id="pf-codef-btn">Show new code</button></form>
   </div>
-  <button type="button" class="ghost" id="pf-sms" hidden>Auto-track bank SMS: Off</button>
   <button type="button" class="ghost" id="pf-clients">Clients and names</button>
   <p class="aerr" id="pf-err"></p>
   <div class="grid2"><button type="button" class="ghost" id="pf-add">Add another user</button><button type="button" class="btn" id="pf-out" style="background:var(--red)">Log out</button></div>
@@ -628,7 +612,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.10.1"</script>
+<script>window.KAL_BUNDLE="2026.12.07.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -708,7 +692,6 @@ function normDoc(id,v){
     const history=Array.isArray(v.history)?v.history.filter(h=>h&&typeof h.ts==="number"&&typeof h.type==="string").map(h=>({ts:h.ts,type:String(h.type),text:String(h.text||""),from:Number(h.from)||null,to:Number(h.to)||null,a:Number(h.a)||null})):[];
     const log=Array.isArray(v.log)?v.log.filter(x=>x&&typeof x.ts==="number").map(x=>({ts:x.ts,field:String(x.field||""),from:String(x.from??""),to:String(x.to??"")})):[];
     return {id,kind,dir,reason:okR.includes(v.reason)?v.reason:(v.txId?"shared":(dir==="in"?"lent":"borrowed")),who:String(v.who||"Someone"),amount:Number(v.amount)||0,due:Number(v.due)||Date.now(),allDay:!!v.allDay,note:String(v.note||""),done:!!v.done,doneTs:Number(v.doneTs)||null,payments,history,log,created:Number(v.created)||null,txDate:Number(v.txDate)||Number(v.created)||null,method:METHODS.includes(v.method)?v.method:"",bad:!!v.bad,badTs:Number(v.badTs)||null,txId:v.txId?String(v.txId):null}}
-  if(kind==="smsq"){if(!(Number(v.amount)>0))return null;return {id,kind,dir:v.dir==="in"?"in":"out",amount:Number(v.amount),who:String(v.who||""),ref:String(v.ref||""),method:String(v.method||"UPI"),bank:String(v.bank||""),ts:Number(v.ts)||Date.now(),status:["new","added","ignored"].includes(v.status)?v.status:"new",txId:v.txId?String(v.txId):null}}
   if(kind==="task")return {id,kind,title:String(v.title||"Task"),at:Number(v.at)||Date.now(),allDay:!!v.allDay,done:!!v.done,doneTs:Number(v.doneTs)||null,tag:v.tag==="personal"?"personal":"work",client:v.client?String(v.client):""};
   return null;
 }
@@ -971,7 +954,7 @@ function cloudSnap(snap){const m=new Map();let hasClients=false;
     const o=normDoc(d.id,v);if(o)m.set(o.id,o)}
   docs=m;render();
   setStatus(snap.metadata.hasPendingWrites?"Saving…":snap.metadata.fromCache?"Offline · saved here, syncs when online":"Synced · same on all your devices");
-  if(!snap.metadata.fromCache&&cloudFirst){cloudFirst=false;if(!hasClients)saveClients();genRecurring();offerLocalMove();setTimeout(()=>smsScan(true),1200)}
+  if(!snap.metadata.fromCache&&cloudFirst){cloudFirst=false;if(!hasClients)saveClients();genRecurring();offerLocalMove()}
   if(typeof scheduleSoon==="function")scheduleSoon()}
 /* data saved on this phone before cloud login: offer to move it into the signed-in account (once) */
 async function localDataFound(){const out={docs:[],learned:{},clients:[],label:""};
@@ -1631,93 +1614,7 @@ function renderPlan(openTasks,openDues,today){
 }
 setInterval(()=>{if(tab!=="plan")return;for(const el of document.querySelectorAll("[data-cd]")){const t=docs.get(el.dataset.cd);if(t){const v=cdText(t);if(el.textContent!==v)el.textContent=v;const card=el.closest(".pcard");if(card&&!t.done&&t.at<Date.now()&&!card.classList.contains("plate"))render()}}},1000);
 function fmtK(n){n=Math.round(n);return n>=1e5?"₹"+(n/1e5).toFixed(n>=1e6?0:1).replace(/\.0$/,"")+"L":n>=1e4?"₹"+(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":fmt(n)}
-/* ================= bank SMS → suggested entry =================
-   Reads the SMS a bank sends after a UPI / card / NEFT payment and returns
-   {dir:"out"|"in", amount, who, ref, method, bank, ts} or null when the message
-   is not a completed transaction (OTP, offer, request, failed, balance, bill due…). */
-const SMS_SKIP=/\b(otp|one[\s-]?time\s?pass(word)?|verification code|do not share|requested|collect request|payment request|request(ed)? money|approve|will be (debited|deducted|charged)|is due|due (on|date|by)|min(imum)? (amt|amount) due|statement|failed|declined|unsuccessful|could not|insufficient|offer|cashback (of|upto|up to)|win|congratulations|apply now|pre[\s-]?approved|eligible|loan (of|upto|up to)|emi (of|due)|recharge now|t&c|kyc)\b/i;
-const SMS_ACCT=/\b(a\/?c|acct|account|card|upi|vpa|imps|neft|rtgs|xx\d{2,}|x\d{3,}|\*\d{3,})\b|a\/c/i;
-const SMS_OUT=/\b(debited|debit|spent|sent|paid|withdrawn|purchase|txn of|transferred|dr\.?)\b/i;
-const SMS_IN=/\b(credited|credit(ed)? to|received|deposited|refund(ed)?|reversed|cr\.?)\b/i;
-const SMS_AMT=/(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d{1,2})?)|\b(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rs\.?|inr|₹)|\b(?:debited|credited|spent|paid|sent|received)\s+(?:by|for|of|with)?\s*(\d[\d,]*(?:\.\d{1,2})?)\b/i;
-function smsCleanName(n){if(!n)return "";n=String(n).replace(/\s+/g," ").trim();
-  if(/@/.test(n)){const h=n.split("@")[0];if(/^\d{6,}$/.test(h)||/^(paytmqr|q\d|bharatpe|gpay-|upi)/i.test(h))return "";n=h.replace(/[._-]+/g," ").replace(/\d{4,}/g,"").trim()}
-  if(/^\d{6,}/.test(n))return "";
-  n=n.replace(/\b(on|via|ref|refno|upi|imps|neft|rtgs|not you|call|sms|avl|bal|info)\b.*$/i,"").replace(/[.;:,*-]+$/,"").trim();
-  if(n.length<2||/^\d+$/.test(n))return "";
-  return n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,40)}
-function smsParse(address,body,ts){
-  if(!body)return null;const b=String(body).replace(/\s+/g," ").trim();
-  // banks send from short codes like "AD-HDFCBK" / "VM-SBIUPI"; skip normal phone numbers
-  const a=String(address||"");if(/^\+?\d{10,13}$/.test(a.replace(/[\s-]/g,"")))return null;
-  if(SMS_SKIP.test(b))return null;if(!SMS_ACCT.test(b))return null;
-  const am=b.match(SMS_AMT);if(!am)return null;const amount=parseFloat((am[1]||am[2]||am[3]).replace(/,/g,""));if(!(amount>0)||amount>1e8)return null;
-  const o=b.search(SMS_OUT),i=b.search(SMS_IN);let dir=null;
-  if(o>=0&&(i<0||o<i))dir="out";else if(i>=0)dir="in";if(!dir)return null;
-  // "debited … and credited to NAME" / "; NAME credited" is still money going out
-  if(dir==="in"&&o>=0)dir="out";
-  if(/\b(refund(ed)?|reversed|reversal)\b/i.test(b))dir="in";
-  let who="";const W=[
-    /upi\/(?:p2[ma]|cr|dr)?\/?\d{6,}\/([A-Za-z0-9 .&'-]{2,40})/i,
-    /\b(?:to|trf to|transfer(?:red)? to|paid to|sent to)\s+(?:vpa\s+)?([A-Za-z0-9@._&' -]{2,60}?)(?=\s+(?:on|via|ref|refno|upi|using|from|dated|at)\b|[.;](?=\s|$)|\n|$)/i,
-    /;\s*([A-Za-z0-9&' .-]{2,40}?)\s+credited\b/i,
-    /\bcredited to\s+(?:vpa\s+)?([A-Za-z0-9@._&' -]{2,60}?)(?=\s+(?:on|via|ref|upi)\b|[.;]|$)/i,
-    /upi\/(?:p2[ma]|cr|dr)?\/?\d{6,}\/([A-Za-z0-9 .&'-]{2,40})/i,
-    /\bat\s+([A-Za-z0-9&' .-]{2,40}?)(?=\s+(?:on|via|ref|dated)\b|[.;]|$)/i,
-    /\b(?:from|by)\s+(?:vpa\s+)?(?:neft\s+from\s+)?([A-Za-z0-9@._&' -]{2,60}?)(?=\s+(?:on|via|ref|upi|a\/c)\b|[.;]|$)/i];
-  for(const r of W){const m=b.match(r);if(m){const n=smsCleanName(m[1]);if(n&&!/^(your|a\/c|ac|account|beneficiary)\b/i.test(n)){who=n;break}}}
-  const rm=b.match(/\b(?:upi\s*ref(?:\s*no)?|ref(?:erence)?\s*(?:no\.?|number|id)?|refno|utr|rrn|txn\s*id|upi)[\s:.#-]*(\d{8,})/i)||b.match(/\/(\d{10,})\//);
-  const method=/\bupi|vpa\b/i.test(b)?"UPI":/\bcard\b/i.test(b)?"Card":/\b(neft|imps|rtgs)\b/i.test(b)?"Bank":"UPI";
-  const bank=(a.split("-").pop()||"").replace(/[^A-Za-z]/g,"").slice(0,8).toUpperCase();
-  return {dir,amount:Math.round(amount*100)/100,who,ref:rm?rm[1]:"",method,bank,ts:+ts||Date.now()};
-}
-
-/* ---------- SMS → "To review" list ---------- */
-const smsOn=()=>isNative&&LS.get("kx_sms_on",false)===true;
-function smsId(p){if(p.ref)return "q_"+p.ref;let h=0;const k=p.bank+"|"+p.amount+"|"+Math.round(p.ts/6e4);for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return "q_"+(h>>>0).toString(36)}
-function smsAlready(p){const type=p.dir==="in"?"income":"expense";return list("tx").some(t=>t.type===type&&Math.abs(t.amount-p.amount)<0.01&&Math.abs(t.ts-p.ts)<15*6e4)}
-async function smsTake(msgs){let n=0;
-  for(const m of msgs){const p=smsParse(m.address,m.body,m.date);if(!p)continue;const id=smsId(p);if(docs.has(id))continue;
-    await put({id,kind:"smsq",...p,status:smsAlready(p)?"ignored":"new",txId:null});n++}
-  return n}
-let smsBusy=false;
-async function smsScan(first){if(!smsOn()||smsBusy||!KN.KalSms)return;smsBusy=true;
-  try{const since=LS.get("kx_sms_last",0)||Date.now()-3*864e5;const r=await KN.KalSms.list({since,max:300});const ms=(r&&r.messages)||[];
-    if(ms.length)LS.set("kx_sms_last",Math.max(...ms.map(m=>+m.date||0),since));
-    const n=await smsTake(ms.slice().reverse());if(n&&!first)toast(`${n} new payment${n===1?"":"s"} to review`,{noUndo:true})}
-  catch(e){if(String(e&&e.message||e).includes("permission")){LS.set("kx_sms_on",false);renderSms()}}
-  finally{smsBusy=false}}
-async function smsEnable(){if(!isNative||!KN.KalSms)return toast("Works in the phone app.",{noUndo:true});
-  try{let p=await KN.KalSms.checkPermissions();if(p.sms!=="granted")p=await KN.KalSms.requestPermissions();
-    if(p.sms!=="granted")return toast("SMS permission is off. Turn it on in Settings → Apps → KALKULATE → Permissions.",{noUndo:true});
-    LS.set("kx_sms_on",true);if(!LS.get("kx_sms_last",0))LS.set("kx_sms_last",Date.now()-3*864e5);renderSms();await smsScan(true);toast("Bank SMS tracking is on",{noUndo:true})}
-  catch(e){toast("Couldn't turn on: "+(e&&e.message||e),{noUndo:true})}}
-function smsDisable(){LS.set("kx_sms_on",false);renderSms();toast("Bank SMS tracking is off",{noUndo:true})}
-async function smsAdd(id){const q=docs.get(id);if(!q||q.status!=="new")return;const type=q.dir==="in"?"income":"expense";
-  const name=q.who||(type==="income"?"Money received":"UPI payment");const category=guess(q.who||"",type)||(type==="income"?"Other Income":"Other");
-  const tx={id:uid("t_"),kind:"tx",type,scope:"personal",amount:q.amount,name,category,ctype:ESSENTIAL.has(category)?"Essentials":"Lifestyle",note:q.bank?"From "+q.bank+" SMS":"From bank SMS",method:q.method,ts:q.ts,recurring:false,parent:null,skip:[],dueId:null};
-  await put(tx);await put({...q,status:"added",txId:tx.id})}
-async function smsIgnore(id){const q=docs.get(id);if(q)await put({...q,status:"ignored"})}
-function renderSms(){const el=document.getElementById("smsCard");if(!el)return;const pf=document.getElementById("pf-sms");
-  if(pf){pf.hidden=!isNative;pf.textContent="Auto-track bank SMS: "+(smsOn()?"On":"Off")}
-  const q=list("smsq").filter(x=>x.status==="new").sort((a,b)=>b.ts-a.ts);
-  if(!q.length){
-    if(isNative&&!smsOn()&&!LS.get("kx_sms_hint_off",false)){el.hidden=false;el.className="card smsc smsoff";
-      el.innerHTML=`<div class="smsh"><div><b>Track GPay payments automatically</b><small>Reads your bank's payment SMS. You approve each one.</small></div><button type="button" class="icx" data-sms="hide" aria-label="Hide">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button></div><button type="button" class="btn" data-sms="on">Turn on</button>`}
-    else{el.hidden=true;el.innerHTML=""}return}
-  el.hidden=false;el.className="card smsc";
-  el.innerHTML=`<div class="lhead"><h2>To review <span class="smsn">${q.length}</span></h2>${q.length>1?'<button type="button" class="link" data-sms="all">Add all</button>':""}</div>`+
-    q.slice(0,8).map(x=>`<div class="smsr"><span class="smsi ${x.dir}">${x.dir==="in"?"↓":"↑"}</span><div class="smsm"><b>${esc(x.who||(x.dir==="in"?"Money received":"UPI payment"))}</b><small>${esc(new Date(x.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"}))}, ${esc(tm(x.ts))}${x.bank?" · "+esc(x.bank.replace(/BK$|BNK$|B$/,"")):""}</small></div><b class="smsa ${x.dir}">${x.dir==="in"?"+":""}${fmt(x.amount)}</b><div class="smsb"><button type="button" class="icx" data-sms="no" data-id="${esc(x.id)}" aria-label="Ignore">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button><button type="button" class="smsok" data-sms="add" data-id="${esc(x.id)}" aria-label="Add">Add</button></div></div>`).join("")+
-    (q.length>8?`<p class="sub" style="margin:8px 2px 0">+${q.length-8} more</p>`:"")}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-sms]");if(!b)return;const a=b.dataset.sms;
-  if(a==="on")return smsEnable();if(a==="hide"){LS.set("kx_sms_hint_off",true);return renderSms()}
-  if(a==="add")return smsAdd(b.dataset.id);if(a==="no")return smsIgnore(b.dataset.id);
-  if(a==="all"){for(const x of list("smsq").filter(x=>x.status==="new"))await smsAdd(x.id);toast("All added",{noUndo:true})}});
-document.addEventListener("click",e=>{if(e.target.closest("#pf-sms")){smsOn()?smsDisable():smsEnable()}});
-if(isNative&&window.KN&&KN.KalSms){try{KN.KalSms.addListener("sms",m=>{if(smsOn())smsTake([m]).then(n=>{if(n)toast("New payment to review",{noUndo:true})})})}catch(e){}
-  KN.App.addListener("resume",()=>setTimeout(()=>smsScan(false),800))}
 function render(){
-  try{renderSms()}catch(e){}
   {const qd=document.getElementById("q-due");if(qd)qd.placeholder=dueDir==="out"?"Add your pay":"Add your due";}
   /* money */
   const ms=month.toLocaleString("en-IN",{month:"long",year:"numeric"});$("#mlabel").textContent=ms;
@@ -1810,7 +1707,7 @@ $("#scanBill").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanBil
 $("#scanList").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanList():toast(whyNo("Scanning"),{noUndo:true}));
 document.addEventListener("click",e=>{const m=e.target.closest(".qmic");if(m&&!micOK)toast(whyNo("Voice"),{noUndo:true})});
 
-window.__kal={get docs(){return docs},smsTake,smsAdd,smsIgnore,analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames};
+window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames};
 boot();
 
 /* ================= voice: mic beside every Add (fills the box; you press Add) ================= */
