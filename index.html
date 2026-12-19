@@ -360,6 +360,8 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
   .dcol .hero .hbig{font-size:52px}
   .dcol.r .tall{min-height:calc(100vh - 230px)}
 }
+
+mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-radius:7px;padding:1px 7px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 </style>
 </head>
 <body>
@@ -443,7 +445,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
       <button type="submit" class="btn">Add</button>
     </div>
     <div class="qprev" id="pv-plan" hidden aria-live="polite"></div>
-    <div class="qmore"><button type="button" class="qbtn" id="scanList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Scan a to-do list</button></div>
+    <div class="qmore"><button type="button" class="qbtn" id="scanList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Scan a to-do list</button><button type="button" class="qbtn" id="moreTask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg> Full view</button></div>
     <p class="hint err" id="h-plan" hidden></p>
   </form>
   <div class="pchips" id="pchips" role="group" aria-label="Show tasks">
@@ -545,8 +547,10 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
  <form class="card" id="payf" autocomplete="off" style="display:grid;gap:12px">
   <div class="shead"><h2 id="ph">Payment received</h2><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
   <p class="sub" id="p-sub"></p>
+  <div class="seg small" id="p-kind" role="group" aria-label="How much"><button type="button" data-v="full" aria-pressed="true" id="p-full">Full</button><button type="button" data-v="part" aria-pressed="false">Part payment</button></div>
   <div class="grid2"><label class="flabel">Amount (₹)<input id="p-amt" class="field" type="number" inputmode="decimal" min="0" step="0.01" required></label><label class="flabel">On<input id="p-ts" class="field" type="datetime-local" required></label></div>
   <p class="sub" id="p-part"></p>
+  <label class="flabel" id="p-restBox" hidden><span id="p-restL">Rest comes on</span><input id="p-rest" class="field" type="date"></label>
   <div><span class="lbl">PAYMENT METHOD</span><div class="chips" id="p-method"></div></div>
   <div class="tog" id="p-bookBox"><span><b id="p-bookL">Add to income</b><small id="p-bookS"></small></span><button type="button" class="sw" id="p-book" role="switch" aria-checked="false" aria-label="Add to Money"></button></div>
   <button class="btn">Save</button>
@@ -558,7 +562,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
  <form class="card" id="taskf" autocomplete="off" style="display:grid;gap:12px">
   <div class="shead"><h2 id="th">Task</h2><button type="button" class="trash" id="t-del" hidden aria-label="Delete this task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
   <label class="flabel">What<input id="t-title" class="field" required placeholder="e.g. Post for God Studio"></label>
-  <div class="grid2"><label class="flabel">Day<input id="t-day" class="field" type="date" required></label><label class="flabel">Time (optional)<input id="t-time" class="field" type="time"></label></div>
+  <div class="grid2"><label class="flabel">Day<input id="t-day" class="field" type="date" required></label><label class="flabel">Time (optional)<input id="t-time" class="field" inputmode="text" placeholder="e.g. 10:00 am" autocomplete="off"></label></div>
   <div class="grid2"><div><span class="lbl">TYPE</span><div class="seg small" id="t-tag"><button type="button" data-v="work" aria-pressed="true">Work</button><button type="button" data-v="personal" aria-pressed="false">Personal</button></div></div><label class="flabel">Client (optional)<input id="t-client" class="field" list="clientlist" placeholder="e.g. God Studio"></label></div>
   <button class="btn">Save</button>
  </form>
@@ -635,7 +639,7 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.19.2"</script>
+<script>window.KAL_BUNDLE="2026.12.20.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1210,11 +1214,13 @@ function analyzePlan(raw,forceDay){
   const text=fixNames(String(raw||"").trim());if(!text)return null;const w=parseWhen(text);
   let at=w?w.ts:(forceDay?forceDay+9*36e5:sod(Date.now())+9*36e5),allDay=!(w&&w.hasTime);
   if(forceDay&&!(w&&w.hasDate))at=forceDay+(w&&w.hasTime?(w.ts-sod(w.ts)):9*36e5);
+  /* a date a few weeks back means this year (shows as overdue), not the same day next year */
+  if(w&&w.hasDate&&at-Date.now()>300*864e5){const d=new Date(at);d.setFullYear(d.getFullYear()-1);if(Date.now()-d.getTime()<45*864e5)at=d.getTime()}
   let title=(w?w.rest:clean(text).trim()).replace(/^\s*(please\s+)?(set\s+a\s+)?(remind(er)?\s+(me\s+)?(to\s+|that\s+|about\s+)?)/i,"").replace(/^\s*(we|i)\s+(need|have)\s+to\s+/i,"").replace(/\s+(on|by|at)$/i,"").trim();
   title=cap(restoreCase(title,text))||text;
   const personal=/\b(wedding|family|home|mom|amma|appa|dad|birthday|doctor|hospital|personal|friend|invite|function|temple|school)\b/i.test(title);
   const client=personal?"":findClient(title);
-  if(client){const t2=title.replace(new RegExp("\\s*\\b(?:for|with|to|from|at|of)?\\s*"+escRe(client)+"(?:'s)?(?=\\s|$|[,.])","i")," ").replace(/\s+/g," ").trim();if(t2.length>=3&&flat(t2)!==flat(client))title=cap(t2)}
+  /* the client stays in the title ("Meeting with NOF"); it is highlighted when shown */
   const tag=personal?"personal":client||/\b(website|post|poster|hosting|invoice|client|design|meeting|project|quote|quotation|deliver|printing|ads|campaign|shoot|payment|report|seo|social media)\b/i.test(title)?"work":"work";
   return {page:"plan",title,at,allDay,client,tag,hasDate:!!(w&&w.hasDate)||!!forceDay,text};
 }
@@ -1230,6 +1236,14 @@ function analyzeDue(raw){
   const isNote=/^\s*note\b/i.test(text);
   const isNew=/\b(another|new|one more|second|third|fresh|additional|extra)\b/.test(l);
   const isUpd=/\b(instead|already|discussed|earlier|postpone|postponed|moved|shift|shifted|reschedul\w*|change|changed|delay|delayed|extend|extended|said|says|told|promised|now|update|updated|revised)\b/.test(l);
+  { /* part payment: "Muthu paid 30000, remaining 20000 on 25 Dec" / "will pay 30000 today and rest 20000 on 25 Dec" */
+    const L=text.toLowerCase().replace(/,(?=\d{3})/g,"");
+    const pm=L.match(/\b(?:paid|gave|given|received|got|sent|credited|transferred|returned|will pay|will give|paying|pays|gives)\b[^0-9]{0,30}?(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?/);
+    const rm=L.match(/\b(?:remaining|balance|rest|pending|left)\b[^0-9]{0,20}?(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?|(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?\s*(?:is\s+)?(?:remaining|balance|pending|left)\b/);
+    const num=(n,u)=>{let v=parseFloat(n);if(/^k|thousand/.test(u||""))v*=1e3;if(/lakh/.test(u||""))v*=1e5;return v};
+    if(pm&&rm){const cand=candDues(who).filter(d=>d.amount);if(cand.length===1){const tgt=cand[0],paid=num(pm[1],pm[2]);
+      const ri=L.search(/\b(remaining|balance|rest|pending|left)\b/),dw=ri>=0?parseWhen(text.slice(ri)):null;
+      return {page:"due",action:"pay",target:tgt,who:tgt.who,amount:paid,rest:rm[1]?num(rm[1],rm[2]):num(rm[3],rm[4]),restDue:dw&&dw.hasDate?sod(dw.ts)+9*36e5:null,text}}}}
   let oldW=null,oldAmt=0,main=text;
   const io=text.match(/\binstead of\s+(.+?)(?=[,.;]|$)/i);
   if(io){const ow=parseWhen(io[1]);if(ow&&ow.hasDate)oldW=ow;const oa=amountsIn(io[1]);if(oa.length)oldAmt=oa[0].n;main=text.replace(io[0]," ")}
@@ -1271,6 +1285,7 @@ function chips(arr){return arr.filter(Boolean).map(c=>typeof c==="string"?`<span
 function previewDue(a){if(!a)return "";
   if(a.action==="err")return chips([{t:a.msg,c:"warn"}]);
   if(a.action==="note")return chips([{t:"Dues",c:"pg"},`Note for ${a.target.who} ${ref(a.target)}`]);
+  if(a.action==="pay")return chips([{t:"Dues",c:"pg"},`${a.target.dir==="in"?"Received":"Paid"} ${fmt(a.amount)} · ${a.target.who}`,{t:`${fmt(a.rest||Math.max(0,leftOf(a.target)-a.amount))} left${a.restDue?" · "+absDate(a.restDue):""}`,c:"in"}]);
   if(a.action==="update")return chips([{t:"Dues",c:"pg"},`Update ${a.target.who} ${ref(a.target)}`,a.newDue&&`Date ${absDate(a.target.due)} → ${absDate(a.newDue)}`,a.newAmt&&`Amount ${fmt(a.target.amount)} → ${fmt(a.newAmt)}`]);
   if(a.action==="ask")return chips([{t:"Dues",c:"pg"},{t:`${a.cands.length} matching entr${a.cands.length>1?"ies":"y"} for ${a.who}. You'll choose which one.`,c:"warn"}]);
   const m=(a.missing||[]).map(x=>MISS[x]);
@@ -1332,6 +1347,9 @@ async function commitDue(a,sec){
   if(a.action==="note"){await addNote(a.target,a.note);last=[];toast(`Note added to ${a.target.who} ${ref(a.target)}`,{noUndo:true,action:"Open",fn:()=>openDetail(a.target.id)});hint(sec,"Saved in the timeline.");return true}
   if(a.action==="update"){await applyUpdate(a.target,a);last=[];toast(`${a.target.who} ${ref(a.target)} updated`,{noUndo:true,action:"Open",fn:()=>openDetail(a.target.id)});hint(sec,"Updated. The change is in the payment timeline.");return true}
   if(a.action==="ask"){openPicker(a,sec);return "form"}
+  if(a.action==="pay"){openPay(a.target);const l=leftOf(a.target);$("#p-amt").value=Math.min(a.amount,l)||a.amount;
+    if(a.restDue){const dd=new Date(a.restDue);$("#p-rest").value=`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,"0")}-${String(dd.getDate()).padStart(2,"0")}`}
+    partNote();hint(sec,"Check the payment, then Save.");return "form"}
   const draft={dir:a.dir,reason:a.reason,who:a.who,amount:a.amount,note:a.note,txDate:a.txDate,method:a.method,due:a.due,allDay:a.allDay};
   if(a.missing&&a.missing.length){openDue(null,draft,a.missing);hint(sec,"A few details are missing. Fill them in the form.");return "form"}
   await saveDue(draft);return true}
@@ -1458,9 +1476,9 @@ $("#duef").addEventListener("submit",async e=>{e.preventDefault();const t=$("#d-
 function openDetail(id){detId=id;$("#dt-chgf").hidden=true;$("#dt-note").value="";renderDetail();$("#detSheet").hidden=false;$("#detSheet").scrollTop=0}
 function tlRow(e,d){const inn=d.dir==="in";let b="";
   if(e.type==="created")b=`New payment recorded: ${inn?(d.reason==="shared"?"shared bill to receive":d.reason==="work"?"work payment to receive":"lent"):(d.reason==="borrowed"?"borrowed":"to pay")}${e.a?" "+fmt(e.a):""}${e.to?" · expected "+absDate(e.to):""}`;
-  else if(e.type==="date")b=`Expected date changed: ${e.from?absDate(e.from):"?"} → ${e.to?absDate(e.to):"?"}`;
+  else if(e.type==="date"){if(e.text&&e.text!=="Edited"){b=e.text;e={...e,text:""}}else b=`Expected date changed: ${e.from?absDate(e.from):"?"} → ${e.to?absDate(e.to):"?"}`}
   else if(e.type==="amount")b=`Amount changed: ${fmt(e.from)} → ${fmt(e.to)}`;
-  else if(e.type==="note")b="Note";
+  else if(e.type==="note"){b=e.text||"";e={...e,text:""}}
   else if(e.type==="payment")b=`${inn?"Received":"Paid"} ${fmt(e.a)}`;
   else if(e.type==="settled")b="Settled";else if(e.type==="reopened")b="Reopened";
   else if(e.type==="bad")b="Marked as bad debt";else if(e.type==="unbad")b="Back to To Receive";else if(e.type==="recovered")b="Recovered (was bad debt)";else b=cap(e.type);
@@ -1504,8 +1522,16 @@ function openPay(d){payDue=d;const left=leftOf(d),inn=d.dir==="in";
   setSw($("#p-book"),inn?d.reason==="work":d.reason==="bill");
   $("#p-bookL").textContent=inn?"Also add to income":"Also add to expenses";
   $("#p-bookS").textContent=loan?"Leave off for loans: money coming back is not income.":"Shows in your monthly Money totals.";
+  $("#p-full").textContent=left?`Full ${fmt(left)}`:"Full";setPayKind("full");
+  const dd=new Date(Math.max(d.due||0,sod(Date.now())+864e5));$("#p-rest").value=`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,"0")}-${String(dd.getDate()).padStart(2,"0")}`;
   partNote();$("#paySheet").hidden=false;setTimeout(()=>$("#p-amt").focus(),40)}
-function partNote(){if(!payDue)return;const a=parseFloat($("#p-amt").value)||0,l=leftOf(payDue);$("#p-part").textContent=payDue.amount&&a>0&&a<l?`Part payment. ${fmt(l-a)} stays pending.`:payDue.amount&&a>l?`That's ${fmt(a-l)} more than pending.`:""}
+function setPayKind(k){for(const b of $("#p-kind").children)b.setAttribute("aria-pressed",String(b.dataset.v===k));
+  if(k==="full"&&payDue)$("#p-amt").value=leftOf(payDue)||"";if(k==="part"){$("#p-amt").value="";setTimeout(()=>$("#p-amt").focus(),30)}partNote()}
+$("#p-kind").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)setPayKind(b.dataset.v)});
+function partNote(){if(!payDue)return;const a=parseFloat($("#p-amt").value)||0,l=leftOf(payDue),part=payDue.amount&&a>0&&a<l;
+  $("#p-part").textContent=part?`${fmt(l-a)} stays pending.`:payDue.amount&&a>l?`That's ${fmt(a-l)} more than pending.`:"";
+  $("#p-restBox").hidden=!part;if(part)$("#p-restL").textContent=`Rest ${fmt(l-a)} comes on`;
+  if(part)for(const b of $("#p-kind").children)b.setAttribute("aria-pressed",String(b.dataset.v==="part"))}
 $("#p-amt").addEventListener("input",partNote);
 $("#payf").addEventListener("submit",async e=>{e.preventDefault();const d0=payDue;if(!d0)return;const d=docs.get(d0.id)||d0;const a=Math.round((parseFloat($("#p-amt").value)||0)*100)/100,ts=fromIn($("#p-ts").value);if(!(a>0)||ts==null)return;
   const method=getSeg($("#p-method"))||"";let txId=null;
@@ -1515,9 +1541,11 @@ $("#payf").addEventListener("submit",async e=>{e.preventDefault();const d0=payDu
   const base=d.history.length?d.history:[ev("created",{ts:d.created||d.due,to:d.due,a:d.amount,text:d.note})];const lastTs=Math.max(...base.map(x=>x.ts));const pts=Math.abs(ts-Date.now())<12e4?Math.max(Date.now(),lastTs+1):ts;
   const h=[...base,ev("payment",{ts:pts,a,text:method?"via "+method:""})];
   if(o.done){if(d.bad){o.bad=false;h.push(ev("recovered",{ts:pts+1}))}h.push(ev("settled",{ts:pts+2}))}
+  else if(!$("#p-restBox").hidden&&$("#p-rest").value){const nd=new Date($("#p-rest").value+"T09:00").getTime();
+    if(nd&&nd!==d.due){h.push(ev("date",{ts:pts+1,from:d.due,to:nd,text:`Rest ${fmt(leftOf(o))} on ${absDate(nd)}`}));o.due=nd;o.allDay=true}}
   o.history=h;o.payments[o.payments.length-1].ts=pts;
   close("#paySheet");await put(o);last=[];
-  toast(o.done?`${d.who} settled. Moved to history.`:`${fmt(a)} ${d.dir==="in"?"received":"paid"}. ${fmt(leftOf(o))} still pending.`,{noUndo:true})});
+  toast(o.done?`${d.who} settled. Moved to history.`:`${fmt(a)} ${d.dir==="in"?"received":"paid"}. ${fmt(leftOf(o))} pending${o.due!==d.due?" · due "+absDate(o.due):""}.`,{noUndo:true})});
 async function undoPayment(dueId,i){const d=docs.get(dueId);if(!d)return;const p=d.payments[i];if(!p)return;
   if(p.tx&&docs.has(p.tx))await del(p.tx);
   const o={...d,payments:d.payments.filter((_,j)=>j!==i)};o.done=o.amount&&o.payments.length?leftOf(o)<=0:false;o.doneTs=o.done?o.doneTs:null;
@@ -1529,9 +1557,15 @@ async function undoPayment(dueId,i){const d=docs.get(dueId);if(!d)return;const p
 /* ================= task sheet ================= */
 let editTask=null;
 seg($("#t-tag"));
-function openTask(t,day){editTask=t||null;const at=t?t.at:(day||addDays(sod(Date.now()),1)+9*36e5);$("#t-title").value=t?t.title:"";$("#t-day").value=dayStr(at);$("#t-time").value=t&&!t.allDay?timeStr(at):"";setSeg($("#t-tag"),t?t.tag:"work");$("#t-client").value=t?t.client:"";renderClients();
+function openTask(t,day){editTask=t||null;const at=t?t.at:(day||addDays(sod(Date.now()),1)+9*36e5);$("#t-title").value=t?t.title:"";$("#t-day").value=dayStr(at);$("#t-time").value=t&&!t.allDay?tm(at):"";setSeg($("#t-tag"),t?t.tag:"work");$("#t-client").value=t?t.client:"";renderClients();
   $("#th").textContent=t?"Edit task":"New task";$("#t-del").hidden=!t;$("#taskSheet").hidden=false;setTimeout(()=>$("#t-title").focus(),40)}
-$("#taskf").addEventListener("submit",async e=>{e.preventDefault();const t=$("#t-time").value,at=fromDayTime($("#t-day").value,t||null);if(at==null)return;
+/* "10", "10am", "10.30 pm", "22:00" → "HH:MM" */
+function parseTimeText(v){v=String(v||"").trim().toLowerCase().replace(/\./g,":").replace(/\s+/g,"");if(!v)return "";
+  const m=v.match(/^(\d{1,2})(?::(\d{2}))?(am|pm|a|p)?$/);if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=m[3]?m[3][0]:"";
+  if(mi>59||h>23||(ap&&(h<1||h>12)))return null;if(ap==="p"&&h<12)h+=12;if(ap==="a"&&h===12)h=0;
+  if(!ap&&h>=1&&h<=7)h+=12; /* "3" means 3 pm for work tasks */
+  return String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")}
+$("#taskf").addEventListener("submit",async e=>{e.preventDefault();const t=parseTimeText($("#t-time").value);if(t===null){toast("Time looks wrong. Try 10:00 am or 4 pm.",{noUndo:true});$("#t-time").focus();return}const at=fromDayTime($("#t-day").value,t||null);if(at==null)return;
   const cl=$("#t-client").value.trim();if(cl)addClient(cl);
   const o={id:editTask?editTask.id:uid("r_"),kind:"task",title:$("#t-title").value.trim()||"Task",at,allDay:!t,done:editTask?editTask.done:false,doneTs:editTask?editTask.doneTs:null,tag:cl?"work":(getSeg($("#t-tag"))||"work"),client:cl};
   const wasNew=!editTask;close("#taskSheet");await put(o);if(wasNew)formSaved();if(wasNew){last=[o];toast(`Planned: ${o.title} · ${whenLabel(at,o.allDay)}`,{cal:gcal(o.title,at,"",o.allDay)})}});
@@ -1578,8 +1612,8 @@ function stackCard(t,i,showDate){const now=Date.now(),today=sod(now),late=!t.don
   const st=t.done?["Done","ok"]:late?["Overdue","bad"]:sod(t.at)===today?["Today","now"]:sod(t.at)===addDays(today,1)?["Tomorrow","soon"]:["Upcoming","up"];
   const when=(showDate||sod(t.at)!==today?absDate(t.at):"Today")+(t.allDay?"":" · "+tm(t.at));
   const cd=!t.done&&!t.allDay&&(late||t.at-now<864e5)?`<span class="tcd ${late?"late":""}" data-cd="${esc(t.id)}">${esc(cdText(t))}</span>`:"";
-  return `<div class="tcard ${t.done?"tdone":""} ${late?"tlate":""}"><button class="tmain2" data-act="task" data-id="${esc(t.id)}"><span class="ttl">${esc(t.title)}</span>
-    <span class="tpills"><span class="tp ${st[1]}">${st[0]}</span><span class="tp tag">${esc(tagLabel(t))}</span></span>
+  return `<div class="tcard ${t.done?"tdone":""} ${late?"tlate":""}"><button class="tmain2" data-act="task" data-id="${esc(t.id)}"><span class="ttl">${hiTitle(t)}</span>
+    <span class="tpills"><span class="tp ${st[1]}">${st[0]}</span><span class="tp tag">${esc(t.client&&new RegExp(escRe(t.client),"i").test(t.title||"")?(t.tag==="personal"?"Personal":"Work"):tagLabel(t))}</span></span>
     <span class="tfoot"><span class="tdate"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${esc(when)}</span>${cd}</span></button>
     <button class="tchk" data-act="done" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}
 const stack=(arr,showDate)=>`<div class="tlist">${arr.map((t,i)=>stackCard(t,i,showDate)).join("")}</div>`;
@@ -1656,6 +1690,13 @@ function deskLayout(){for(const [id,isR] of Object.entries(DESK_R)){const v=docu
     for(const c of v._order){if(c.tagName==="FOOTER")continue;(isR(c)?R:L).appendChild(c)}v.prepend(L,R);v.classList.add("desk")}
   else if(!deskMQ.matches&&v.classList.contains("desk")){for(const c of v._order)v.appendChild(c);v.querySelectorAll(":scope>.dcol").forEach(d=>d.remove());v.classList.remove("desk")}}}
 deskLayout();deskMQ.addEventListener("change",deskLayout);
+
+/* client names inside a task title get a purple highlight */
+function hiTitle(t){let h=esc(t.title||"");const names=[...new Set([t.client,...(clients||[]).map(c=>c.name)].filter(n=>n&&n.length>=2))].sort((a,b)=>b.length-a.length);
+  if(!names.length)return h;const re=new RegExp("(^|[^A-Za-z0-9])("+names.map(n=>escRe(esc(n))).join("|")+")(?=$|[^A-Za-z0-9])","gi");
+  return h.replace(re,(m,a,b)=>a+'<mark class="clh">'+b+'</mark>')}
+$("#moreTask").addEventListener("click",()=>{const q=$("#q-plan"),a=q.value.trim()?analyzePlan(q.value):null;
+  openTask(null,a?a.at:sod(Date.now())+9*36e5);if(a){$("#t-title").value=a.title;if(!a.allDay)$("#t-time").value=tm(a.at);if(a.client)$("#t-client").value=a.client;setSeg($("#t-tag"),a.tag||"work")}});
 function render(){
   {const qd=document.getElementById("q-due");if(qd)qd.placeholder=dueDir==="out"?"Add your pay":"Add your due";}
   /* money */
@@ -1787,14 +1828,14 @@ function nstat(t){const e=$("#nstat");if(e)e.textContent=t}
 let schedT=null;function scheduleSoon(){clearTimeout(schedT);schedT=setTimeout(()=>{if(isNative)scheduleAll();else webReminders()},800)}
 /* desktop app: same 30/15/1-minute and on-time task reminders while KALKULATE is open (it can be minimised) */
 let webTimers=[];
-function webNotify(title,body){try{if(Notification.permission!=="granted")return;
-  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:"icon-192.png",badge:"icon-192.png",tag:title+body}));
-  else new Notification(title,{body,icon:"icon-192.png"})}catch(e){}}
+function webNotify(title,body,tag){try{if(Notification.permission!=="granted")return;const o={body,icon:"icon-192.png",badge:"icon-192.png",tag:tag||title,renotify:true};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o));
+  else new Notification(title,o)}catch(e){}}
 function webReminders(){if(isNative||window.claude||!("Notification" in window)||!curUser)return;for(const t of webTimers)clearTimeout(t);webTimers=[];
   const b=document.getElementById("pf-wnot");if(b){b.hidden=Notification.permission==="granted";}
   if(Notification.permission!=="granted")return;const now=Date.now();
   for(const t of list("task"))if(!t.done&&!t.allDay&&t.at>now&&t.at<now+2*864e5)
-    for(const m of [...TASK_PRE,0]){const at=t.at-m*6e4;if(at>now)webTimers.push(setTimeout(()=>webNotify(t.title,`${m?preLabel(m):"Now"} · ${tm(t.at)}${t.client?" · "+t.client:""}`),at-now))}}
+    for(const m of TASK_PRE){const at=t.at-m*6e4;if(at>now)webTimers.push(setTimeout(()=>webNotify(t.title,`${preLabel(m)} · ${tm(t.at)}${t.client?" · "+t.client:""}`,"task-"+t.id),at-now))}}
 document.addEventListener("click",async e=>{if(!e.target.closest("#pf-wnot"))return;try{const p=await Notification.requestPermission();if(p==="granted"){webReminders();webNotify("Reminders are on","You'll get a heads-up 30, 15 and 1 minute before each task.")}else toast("Notifications are blocked. Allow them from the lock icon in the address bar.",{noUndo:true})}catch(err){}});
 function lineDue(d,ref){const late=sod(d.due)<ref;const days=Math.round((ref-sod(d.due))/864e5);return `${d.dir==="in"?"Receive":"Pay"} ${d.amount?fmt(leftOf(d)||d.amount)+" ":""}${d.dir==="in"?"from":"to"} ${d.who}${late?` (overdue ${days}d)`:""}`}
 function lineTask(t,ref){const late=sod(t.at)<ref;return `${t.title}${t.allDay?"":" · "+tm(t.at)}${late?" (overdue)":""}`}
@@ -1830,9 +1871,12 @@ async function scheduleAll(){
       arr.push({...NBASE,id:2002+slot*3,title:M.title,body:M.body,largeBody:M.body,channelId:"money",group:"money",schedule:{at:new Date(at+4000),allowWhileIdle:true},extra:{tab:"money"}})}}
     let timed=0;
     let pre=0;
-    for(const t of list("task").filter(t=>!t.done&&!t.allDay&&t.at>now&&t.at<now+30*864e5).sort((a,b)=>a.at-b.at)){timed++;arr.push({...NBASE,id:hashId(t.id),title:t.title,body:`Now · ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",schedule:{at:new Date(t.at),allowWhileIdle:true},extra:{tab:"plan"}});
-      /* heads-up 30, 15 and 1 minute before (Android allows ~500 alarms, so cap the extras) */
-      for(const m of TASK_PRE)if(t.at-m*6e4>now+2e4&&pre<330){pre++;arr.push({...NBASE,id:hashId(t.id+":"+m),title:t.title,body:`${preLabel(m)} · ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",schedule:{at:new Date(t.at-m*6e4),allowWhileIdle:true},extra:{tab:"plan"}})}}
+    for(const t of list("task").filter(t=>!t.done&&!t.allDay&&t.at>now&&t.at<now+30*864e5).sort((a,b)=>a.at-b.at)){timed++;
+      /* 30, 15 and 1 minute before (none at the exact time). Each one removes itself when the next is due,
+         so a task never shows more than one reminder. Android allows ~500 alarms, so cap them. */
+      TASK_PRE.forEach((m,k)=>{const at=t.at-m*6e4,next=TASK_PRE[k+1];if(at>now+2e4&&pre<330){pre++;
+        arr.push({...NBASE,id:hashId(t.id+":"+m),title:t.title,body:`${preLabel(m)} · ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",group:"task-"+t.id,schedule:{at:new Date(at),allowWhileIdle:true},
+          extra:{tab:"plan",timeoutAfter:next!==undefined?(m-next)*6e4-3e3:20*6e4}})}})}
     for(const d of list("due"))if(!d.done&&!d.bad&&!d.allDay&&d.due>now&&d.due<now+30*864e5){timed++;arr.push({...NBASE,id:hashId(d.id),title:dueTitle(d),body:d.note||"Due now",channelId:"items",schedule:{at:new Date(d.due),allowWhileIdle:true},extra:{tab:"due",id:d.id}})}
     if(arr.length)await LN.schedule({notifications:arr});
     nstat(`Reminders on: 6 am and 6 pm summaries, and each timed task 30, 15 and 1 minute before${timed?` (${timed} coming up)`:""}.`);
