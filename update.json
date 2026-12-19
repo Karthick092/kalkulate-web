@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.07.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.07.1.zip",
-  "checksum": "7f2d009297049fab7357bf8f11d5c95cff2ba136b447dd5bcfda5c175e149073",
-  "notes": "Clearer input boxes, muskmelon and fruits go to Food",
+  "bundle": "2026.12.19.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.19.1.zip",
+  "checksum": "60d5497f8c8773d9170185ed982c910b414ef771fb115488dfe93861f3a1986b",
+  "notes": "Task reminders 30, 15 and 1 minute before. Desktop app.",
   "minNative": 16,
   "apk": {
-    "code": 20,
-    "version": "1.0.20",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.20.apk"
+    "code": 23,
+    "version": "1.0.23",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.23.apk"
   }
 }
