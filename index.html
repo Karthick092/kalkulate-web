@@ -670,7 +670,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.20.3"</script>
+<script>window.KAL_BUNDLE="2026.12.20.4"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1835,7 +1835,7 @@ $("#scanBill").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanBil
 $("#scanList").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanList():toast(whyNo("Scanning"),{noUndo:true}));
 document.addEventListener("click",e=>{const m=e.target.closest(".qmic");if(m&&!micOK)toast(whyNo("Voice"),{noUndo:true})});
 
-window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames};
+window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames,planDigest,dueDigest,moneyDigest,digestNote,sod};
 boot();
 
 /* ================= voice: mic beside every Add (fills the box; you press Add) ================= */
@@ -1884,23 +1884,31 @@ function webReminders(){if(isNative||window.claude||!("Notification" in window)|
 document.addEventListener("click",async e=>{if(!e.target.closest("#pf-wnot"))return;try{const p=await Notification.requestPermission();if(p==="granted"){webReminders();webNotify("Reminders are on","You'll get a heads-up 30, 15 and 1 minute before each task.")}else toast("Notifications are blocked. Allow them from the lock icon in the address bar.",{noUndo:true})}catch(err){}});
 function lineDue(d,ref){const late=sod(d.due)<ref;const days=Math.round((ref-sod(d.due))/864e5);return `${d.dir==="in"?"Receive":"Pay"} ${d.amount?fmt(leftOf(d)||d.amount)+" ":""}${d.dir==="in"?"from":"to"} ${d.who}${late?` (overdue ${days}d)`:""}`}
 function lineTask(t,ref){const late=sod(t.at)<ref;return `${t.title}${t.allDay?"":" · "+tm(t.at)}${late?" (overdue)":""}`}
-function planDigest(ds,kind){const de=addDays(ds,1);const tasks=list("task").filter(t=>!t.done&&t.at<de).sort((a,b)=>a.at-b.at);const lines=tasks.map(t=>"• "+lineTask(t,ds));const n=lines.length;
-  if(kind==="am")return n?{title:`Planner · ${n} task${n>1?"s":""} today`,body:lines.join("\n")}:{title:"Planner · free day",body:"No tasks today. Add your plan in Kalkulate."};
-  return n?{title:`Planner · ${n} still pending`,body:lines.join("\n")}:{title:"Planner · all done today",body:"Every task is finished. Good work."}}
-function dueDigest(ds,kind){const de=addDays(ds,1);const dues=list("due").filter(d=>!d.done&&!d.bad&&d.due<de).sort((a,b)=>a.due-b.due);const lines=dues.map(d=>"• "+lineDue(d,ds));
-  const rin=dues.filter(d=>d.dir==="in").reduce((a,d)=>a+leftOf(d),0),rout=dues.filter(d=>d.dir==="out").reduce((a,d)=>a+leftOf(d),0);const n=lines.length;
-  const sum=[rin?`receive ${fmt(rin)}`:"",rout?`pay ${fmt(rout)}`:""].filter(Boolean).join(" · ");
-  if(kind==="am")return n?{title:`Dues · ${sum||n+" due today"}`,body:lines.join("\n")}:{title:"Dues · nothing due today",body:"No money to receive or pay today."};
-  return n?{title:`Dues · still open: ${sum||n}`,body:lines.join("\n")}:{title:"Dues · all settled today",body:"Nothing left to receive or pay today."}}
+function planDigest(ds,kind){const de=addDays(ds,1),ref=ds+(kind==="am"?6:18)*36e5;const tasks=list("task").filter(t=>!t.done&&t.at<de).sort((a,b)=>a.at-b.at);const n=tasks.length;
+  const lines=tasks.map(t=>`☐ ${t.title}${t.allDay?"":" – "+tm(t.at)}${(t.allDay?sod(t.at)<ds:t.at<ref)?"  (Overdue)":""}${t.prio==="urgent"?"  ⚑":""}`);
+  if(!n)return kind==="am"?{title:"Planner – Free day",lines:[],body:"No tasks today. Add your plan in KALKULATE."}:{title:"Planner – All done today",lines:[],body:"Every task is finished. Good work."};
+  return {title:kind==="am"?`Planner – ${n} task${n>1?"s":""} today`:`Planner – ${n} still pending`,lines,body:lines.slice(0,2).join("   ")}}
+function dueDigest(ds,kind){const de=addDays(ds,1);const dues=list("due").filter(d=>!d.done&&!d.bad&&d.due<de).sort((a,b)=>a.due-b.due);const n=dues.length;
+  const rin=dues.filter(d=>d.dir==="in").reduce((a,d)=>a+leftOf(d),0),rout=dues.filter(d=>d.dir==="out").reduce((a,d)=>a+leftOf(d),0);
+  const late=d=>Math.round((ds-sod(d.due))/864e5),amt=d=>d.amount?fmt(leftOf(d)||d.amount):"";
+  const one=d=>`📅 ${amt(d)?amt(d)+" ":""}${d.dir==="in"?"from":"due to"} ${d.who}`;
+  if(!n)return kind==="am"?{title:"Dues – Nothing due today",lines:[],body:"No money to receive or pay today."}:{title:"Dues – All settled today",lines:[],body:"Nothing left to receive or pay today."};
+  const sum=[rin?`Receive ${fmt(rin)}`:"",rout?`Pay ${fmt(rout)}`:""].filter(Boolean).join(" · ")||`${n} due`;
+  if(n===1){const d=dues[0],L=late(d);const lines=[one(d)];if(L>0)lines.push(`⚠ Overdue by ${L} day${L>1?"s":""}`);if(d.note)lines.push(d.note);return {title:`Dues – ${sum}`,lines,body:lines.slice(0,2).join("   ")}}
+  const lines=dues.map(d=>{const L=late(d);return `${d.dir==="in"?"⬇":"⬆"} ${amt(d)?amt(d)+" ":""}${d.dir==="in"?"from":"to"} ${d.who}${L>0?`  ⚠ ${L}d overdue`:""}`});
+  return {title:kind==="am"?`Dues – ${sum}`:`Dues – Still open: ${sum}`,lines,body:lines.slice(0,2).join("   ")}}
 function spentOn(ds){const de=addDays(ds,1);let out=0,inn=0;for(const t of list("tx"))if(t.ts>=ds&&t.ts<de){if(t.type==="income")inn+=t.amount;else out+=t.amount}return {out,inn}}
 function moneyDigest(ds,kind,live){
-  if(!live)return kind==="am"?{title:"Money · log yesterday",body:"Did you add everything you spent yesterday? Open KALKULATE to check."}:{title:"Money · today's spending",body:"Add today's expenses before you forget. Say it into the mic."};
+  if(!live)return kind==="am"?{title:"Money – Log yesterday",body:"Did you add everything you spent yesterday? Open KALKULATE to check."}:{title:"Money – Today's spending",body:"Add today's expenses before you forget. Say it into the mic."};
   const m0=new Date(ds);m0.setDate(1);let mo=0;for(const t of list("tx"))if(t.type!=="income"&&t.ts>=m0.getTime()&&t.ts<addDays(ds,1))mo+=t.amount;
-  if(kind==="am"){const y=spentOn(addDays(ds,-1));return {title:`Money · yesterday you spent ${fmt(y.out)}`,body:`${y.inn?`Received ${fmt(y.inn)} · `:""}This month so far: ${fmt(mo)}`}}
-  const t=spentOn(ds);return {title:`Money · today you spent ${fmt(t.out)}`,body:`${t.inn?`Received ${fmt(t.inn)} · `:""}This month: ${fmt(mo)}. Anything missing? Add it now.`}}
+  const x=kind==="am"?spentOn(addDays(ds,-1)):spentOn(ds);
+  return {title:`Money spent ${kind==="am"?"yesterday":"today"} – ${fmt(x.out)}`,body:`📊 This month so far: ${fmt(mo)}${x.inn?` · Received ${fmt(x.inn)}`:""}`}}
 const hashId=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return 100000+Math.abs(h)%900000};
-const NBASE={smallIcon:"ic_stat_k",iconColor:"#0b5ed7"};
+const NBASE={smallIcon:"ic_stat_k",iconColor:"#7c3aed"};
 const TASK_PRE=[30,15,1];const preLabel=m=>m===1?"In 1 minute":`In ${m} minutes`;
+/* Summary card: list layout when there are lines (Android shows up to ~5, rest as "+N more"). */
+function digestNote(id,X,ch,icon,when,tab){const o={...NBASE,id,title:X.title,body:X.body,largeIcon:icon,channelId:ch,group:ch,schedule:when,extra:{tab}};
+  if(X.lines&&X.lines.length){o.inboxList=X.lines.slice(0,6);if(X.lines.length>6)o.summaryText=`+${X.lines.length-6} more`}else o.largeBody=X.body;return o}
 async function scheduleAll(){
   if(!isNative||!curUser)return;const LN=KN.LocalNotifications;
   try{
@@ -1911,9 +1919,9 @@ async function scheduleAll(){
     for(let i=0;i<14;i++){const ds=addDays(today,i);for(const [h,k] of [[6,"am"],[18,"pm"]]){const at=ds+h*36e5;if(at<=now+3e4)continue;
       const slot=i*2+(k==="pm"?1:0),when={at:new Date(at),allowWhileIdle:true};
       const P=planDigest(ds,k),D=dueDigest(ds,k),M=moneyDigest(ds,k,firstSlot);firstSlot=false;
-      arr.push({...NBASE,id:2000+slot*3,title:P.title,body:P.body.split("\n").slice(0,2).join("  "),largeBody:P.body,channelId:"planner",group:"planner",schedule:when,extra:{tab:"plan"}});
-      arr.push({...NBASE,id:2001+slot*3,title:D.title,body:D.body.split("\n").slice(0,2).join("  "),largeBody:D.body,channelId:"dues",group:"dues",schedule:{at:new Date(at+2000),allowWhileIdle:true},extra:{tab:"due"}});
-      arr.push({...NBASE,id:2002+slot*3,title:M.title,body:M.body,largeBody:M.body,channelId:"money",group:"money",schedule:{at:new Date(at+4000),allowWhileIdle:true},extra:{tab:"money"}})}}
+      arr.push(digestNote(2000+slot*3,P,"planner","ic_large_plan",when,"plan"));
+      arr.push(digestNote(2001+slot*3,D,"dues","ic_large_dues",{at:new Date(at+2000),allowWhileIdle:true},"due"));
+      arr.push({...NBASE,id:2002+slot*3,title:M.title,body:M.body,largeBody:M.body,largeIcon:"ic_large_money",channelId:"money",group:"money",schedule:{at:new Date(at+4000),allowWhileIdle:true},extra:{tab:"money"}})}}
     let timed=0;
     let pre=0;
     for(const t of list("task").filter(t=>!t.done&&!t.allDay&&t.at>now&&t.at<now+30*864e5).sort((a,b)=>a.at-b.at)){timed++;
@@ -1931,9 +1939,9 @@ async function askNotif(){const LN=KN.LocalNotifications;try{let p=await LN.requ
 async function testNotif(){if(!isNative)return;const LN=KN.LocalNotifications;const ds=sod(Date.now()),k=Date.now()<ds+18*36e5?"am":"pm";
   const P=planDigest(ds,k),D=dueDigest(ds,k),M=moneyDigest(ds,k,true),t0=Date.now()+5000;
   try{await LN.schedule({notifications:[
-    {...NBASE,id:991,title:"Test · "+P.title,body:P.body.split("\n").slice(0,2).join("  "),largeBody:P.body,channelId:"planner",group:"planner",schedule:{at:new Date(t0),allowWhileIdle:true},extra:{tab:"plan"}},
-    {...NBASE,id:992,title:"Test · "+D.title,body:D.body.split("\n").slice(0,2).join("  "),largeBody:D.body,channelId:"dues",group:"dues",schedule:{at:new Date(t0+1500),allowWhileIdle:true},extra:{tab:"due"}},
-    {...NBASE,id:993,title:"Test · "+M.title,body:M.body,largeBody:M.body,channelId:"money",group:"money",schedule:{at:new Date(t0+3000),allowWhileIdle:true},extra:{tab:"money"}}]});
+    digestNote(991,P,"planner","ic_large_plan",{at:new Date(t0),allowWhileIdle:true},"plan"),
+    digestNote(992,D,"dues","ic_large_dues",{at:new Date(t0+1500),allowWhileIdle:true},"due"),
+    {...NBASE,id:993,title:M.title,body:M.body,largeBody:M.body,largeIcon:"ic_large_money",channelId:"money",group:"money",schedule:{at:new Date(t0+3000),allowWhileIdle:true},extra:{tab:"money"}}]});
     toast("3 test notifications in 5 seconds. Lock your phone to see them.",{noUndo:true})}catch(e){toast("Test failed: "+(e&&e.message||e),{noUndo:true})}}
 function pickBest(ms,sec){let best=ms[0],bs=-1e9;ms.forEach((t,i)=>{let s=0;const p=prep(t);if(/\d/.test(p))s+=3;
   if(sec!=="plan"){const it=parseItems(t).out;if(it.some(o=>guess(o.name,"expense")||guess(o.name,"income")))s+=2}

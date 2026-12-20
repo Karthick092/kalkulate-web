@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.20.3",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.3.zip",
-  "checksum": "bd094359c161dc86d159822a944e6c3f565539f0e6655587183a094d083dcab9",
-  "notes": "New task card design with priority and description",
-  "minNative": 25,
+  "bundle": "2026.12.20.4",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.4.zip",
+  "checksum": "8aa6ec3631830da9b726ceda3c68cd0c04e6b8388bff05d7ddf0dfebc73c4bdd",
+  "notes": "New notification design with pictures",
+  "minNative": 28,
   "apk": {
-    "code": 27,
-    "version": "1.0.27",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.27.apk"
+    "code": 28,
+    "version": "1.0.28",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.28.apk"
   }
 }
