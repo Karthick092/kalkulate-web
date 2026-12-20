@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.20.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.1.zip",
-  "checksum": "b903d0d51163f30bca124c0affb0f76b7ab37168669ddbddfc66d60a0c1f16d9",
-  "notes": "Smarter reminders, part payments in Dues, client highlight in Planner",
+  "bundle": "2026.12.20.2",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.2.zip",
+  "checksum": "997894074f755c58add4c27edf11191f0eb420e721ab209290a4d82b4f05a7b5",
+  "notes": "Clear balance for part payments in Dues",
   "minNative": 25,
   "apk": {
-    "code": 25,
-    "version": "1.0.25",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.25.apk"
+    "code": 26,
+    "version": "1.0.26",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.26.apk"
   }
 }

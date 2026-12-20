@@ -362,6 +362,16 @@ textarea.field{height:auto;min-height:80px;padding:12px 14px;resize:vertical}
 }
 
 mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-radius:7px;padding:1px 7px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.balL{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.balA{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.balRow{display:grid;gap:6px;margin-top:4px;font-size:13px;color:var(--soft)}.balRow>span:first-child{white-space:nowrap}.balRow b{font-weight:700}.balRow b.inc{color:#0e9f6e}.balRow b.out{color:#c0262d}
+.balBar{display:block;height:6px;border-radius:9px;background:#ece7f7;overflow:hidden;max-width:220px}.balBar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#6c2bd9);border-radius:9px}
+.balBar.big{height:10px;max-width:none;width:100%}
+#balSheet{place-items:center}.balc{width:min(360px,100%);display:grid;gap:8px;justify-items:center;text-align:center;border-radius:24px;padding:24px 20px}
+.balic{width:56px;height:56px;border-radius:50%;background:#ecfdf3;color:#067647;display:grid;place-items:center;font-size:28px;font-weight:800}
+.balBig{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}.balBig.inc{color:#0e9f6e}.balBig.out{color:#c0262d}
+.balc .btn{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -557,6 +567,11 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
  </form>
 </div>
 
+<div class="sheet pop" id="balSheet" hidden role="dialog" aria-modal="true" aria-labelledby="bal-t">
+ <div class="card balc"><div class="balic" aria-hidden="true">✓</div><p class="sub" id="bal-t" style="margin:0"></p>
+  <span class="balL" style="font-size:13px">Balance</span><b class="balBig" id="bal-a"></b><p class="sub" id="bal-s" style="margin:0"></p>
+  <div class="balBar big"><i id="bal-bar"></i></div><button type="button" class="btn" data-close>OK</button></div>
+</div>
 <!-- TASK -->
 <div class="sheet pop" id="taskSheet" hidden role="dialog" aria-modal="true" aria-labelledby="th">
  <form class="card" id="taskf" autocomplete="off" style="display:grid;gap:12px">
@@ -639,7 +654,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.20.1"</script>
+<script>window.KAL_BUNDLE="2026.12.20.2"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1242,7 +1257,10 @@ function analyzeDue(raw){
     const rm=L.match(/\b(?:remaining|balance|rest|pending|left)\b[^0-9]{0,20}?(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?|(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?\s*(?:is\s+)?(?:remaining|balance|pending|left)\b/);
     const num=(n,u)=>{let v=parseFloat(n);if(/^k|thousand/.test(u||""))v*=1e3;if(/lakh/.test(u||""))v*=1e5;return v};
     if(pm&&rm){const cand=candDues(who).filter(d=>d.amount);if(cand.length===1){const tgt=cand[0],paid=num(pm[1],pm[2]);
-      const ri=L.search(/\b(remaining|balance|rest|pending|left)\b/),dw=ri>=0?parseWhen(text.slice(ri)):null;
+      const ri=L.search(/\b(remaining|balance|rest|pending|left)\b/),rt=ri>=0?L.slice(ri):"";let dw=ri>=0?parseWhen(text.slice(ri)):null;
+      const rel=rt.match(/\b(?:next|in|after)?\s*(a|one|1|two|2|three|3)?\s*(week|weeks|month|months)\b/);
+      if(rel&&!/\b\d{1,2}(st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d/.test(rt)){const n={a:1,one:1,"1":1,two:2,"2":2,three:3,"3":3}[rel[1]||"a"];const d=new Date(sod(Date.now()));
+        if(/week/.test(rel[2]))d.setDate(d.getDate()+7*n);else d.setMonth(d.getMonth()+n);dw={ts:d.getTime(),hasDate:true}}
       return {page:"due",action:"pay",target:tgt,who:tgt.who,amount:paid,rest:rm[1]?num(rm[1],rm[2]):num(rm[3],rm[4]),restDue:dw&&dw.hasDate?sod(dw.ts)+9*36e5:null,text}}}}
   let oldW=null,oldAmt=0,main=text;
   const io=text.match(/\binstead of\s+(.+?)(?=[,.;]|$)/i);
@@ -1545,7 +1563,10 @@ $("#payf").addEventListener("submit",async e=>{e.preventDefault();const d0=payDu
     if(nd&&nd!==d.due){h.push(ev("date",{ts:pts+1,from:d.due,to:nd,text:`Rest ${fmt(leftOf(o))} on ${absDate(nd)}`}));o.due=nd;o.allDay=true}}
   o.history=h;o.payments[o.payments.length-1].ts=pts;
   close("#paySheet");await put(o);last=[];
-  toast(o.done?`${d.who} settled. Moved to history.`:`${fmt(a)} ${d.dir==="in"?"received":"paid"}. ${fmt(leftOf(o))} pending${o.due!==d.due?" · due "+absDate(o.due):""}.`,{noUndo:true})});
+  {const q=document.getElementById("q-due"),pv=document.getElementById("pv-due");if(q&&q.value){q.value="";if(pv)pv.hidden=true}}
+  if(o.done)toast(`${d.who} settled. Moved to history.`,{noUndo:true});
+  else{const inn=d.dir==="in",pd=paidOf(o);$("#bal-t").innerHTML=`<b>${fmt(a)}</b> ${inn?"received from":"paid to"} <b>${esc(d.who)}</b>`;$("#bal-a").textContent=fmt(leftOf(o));
+    $("#bal-a").className="balBig "+(inn?"inc":"out");$("#bal-s").textContent=`${fmt(o.amount)} total · ${fmt(pd)} ${inn?"received":"paid"} · next on ${absDate(o.due)}`;$("#bal-bar").style.width=Math.min(100,Math.round(pd/o.amount*100))+"%";$("#balSheet").hidden=false}});
 async function undoPayment(dueId,i){const d=docs.get(dueId);if(!d)return;const p=d.payments[i];if(!p)return;
   if(p.tx&&docs.has(p.tx))await del(p.tx);
   const o={...d,payments:d.payments.filter((_,j)=>j!==i)};o.done=o.amount&&o.payments.length?leftOf(o)<=0:false;o.doneTs=o.done?o.doneTs:null;
@@ -1589,10 +1610,12 @@ function lastNote(d){for(let i=d.history.length-1;i>=0;i--){const h=d.history[i]
 let openLog=null;
 function dueRow(d){
   const late=!d.done&&!d.bad&&sod(d.due)<sod(Date.now()),left=leftOf(d),paid=paidOf(d),inn=d.dir==="in";
-  const amtTxt=d.amount?(paid&&!d.done?`${fmt(left)} <span class="pct">of ${fmt(d.amount)}</span>`:fmt(d.amount)):`<span class="pct">amount not set</span>`;
+  const part=d.amount&&paid>0&&!d.done;
+  const amtTxt=d.amount?(part?`<span class="balL">Balance</span> <span class="balA">${fmt(left)}</span>`:fmt(d.amount)):`<span class="pct">amount not set</span>`;
+  const partTxt=part?`<span class="balRow"><span>${fmt(d.amount)} total · <b class="${inn?"inc":"out"}">${fmt(paid)} ${inn?"received":"paid"}</b></span><span class="balBar"><i style="width:${Math.min(100,Math.round(paid/d.amount*100))}%"></i></span></span>`:"";
   const ln=lastNote(d);
   return `<div class="item noch"><button class="main" data-act="det" data-id="${esc(d.id)}"><b>${esc(d.who)}<span class="ref">${esc(ref(d))}</span> <span class="tag">${esc(RL[d.reason])}</span></b>
-  <small class="${late?"over":""}">${d.bad?"Bad debt":`${inn?"Expected":"Pay by"} ${esc(whenLabel(d.due,d.allDay))}${late?" · overdue":""}`}${d.method?" · "+esc(d.method):""}</small>${ln?`<small class="lastnote">“${esc(ln.length>60?ln.slice(0,60)+"…":ln)}”</small>`:""}<small class="amt ${d.bad?"":inn?"inc":"out"}" style="text-align:left;font-size:15px">${amtTxt}</small></button>
+  <small class="${late?"over":""}">${d.bad?"Bad debt":`${inn?"Expected":"Pay by"} ${esc(whenLabel(d.due,d.allDay))}${late?" · overdue":""}`}${d.method?" · "+esc(d.method):""}</small>${ln?`<small class="lastnote">“${esc(ln.length>60?ln.slice(0,60)+"…":ln)}”</small>`:""}<small class="amt ${d.bad?"":inn?"inc":"out"}" style="text-align:left;font-size:15px">${amtTxt}</small>${partTxt}</button>
   <span class="acts2">${d.log.length?`<button class="ibtn" data-act="log" data-id="${esc(d.id)}" aria-label="Manual edit history" aria-expanded="${openLog===d.id}">i</button>`:""}${d.done?"":`<button class="pill ${inn?"green":"red"}" data-act="pay" data-id="${esc(d.id)}">${inn?"Received":"Paid"}</button>`}</span>
   ${openLog===d.id&&d.log.length?`<ol class="rowlog">${logHtml(d)}</ol>`:""}</div>`}
 function taskRow(t,showDay){const over=!t.done&&(t.allDay?sod(t.at)<sod(Date.now()):t.at<Date.now());
