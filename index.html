@@ -372,6 +372,20 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 .balic{width:56px;height:56px;border-radius:50%;background:#ecfdf3;color:#067647;display:grid;place-items:center;font-size:28px;font-weight:800}
 .balBig{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}.balBig.inc{color:#0e9f6e}.balBig.out{color:#c0262d}
 .balc .btn{width:100%;margin-top:8px}
+
+.tcard3{background:#f3f2f7;border-radius:22px;padding:14px 16px 16px;display:grid;gap:10px}
+.tcard3.tlate{background:#fbf3f4}
+.tmeta3{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:#5d5670}
+.prio{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:9px;padding:4px 9px;font-weight:700;font-size:12.5px;box-shadow:0 1px 2px rgba(30,10,60,.06)}
+.prio.urg{color:#d92d20}.prio.norm{color:#1570ef}
+.mi{display:inline-flex;align-items:center;gap:5px}.mi.late{color:#d92d20;font-weight:600}
+.trow3{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.tchk3{width:26px;height:26px;border-radius:50%;border:2px solid #b9b3c9;background:#fff;color:transparent;display:grid;place-items:center;padding:0;margin-top:1px}
+.tchk3[aria-pressed=true]{background:#6c2bd9;border-color:#6c2bd9;color:#fff}
+.tmain3{border:0;background:none;padding:0;text-align:left;color:inherit;display:grid;gap:4px;min-width:0}
+.ttl3{font-size:16.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.tnote3{font-size:13.5px;color:#7b7590;line-height:1.4}
+.tcard3.tdone .ttl3{text-decoration:line-through;color:var(--soft)}.tcard3.tdone{opacity:.75}
 </style>
 </head>
 <body>
@@ -579,6 +593,8 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
   <label class="flabel">What<input id="t-title" class="field" required placeholder="e.g. Post for God Studio"></label>
   <div class="grid2"><label class="flabel">Day<input id="t-day" class="field" type="date" required></label><label class="flabel">Time (optional)<input id="t-time" class="field" inputmode="text" placeholder="e.g. 10:00 am" autocomplete="off"></label></div>
   <div class="grid2"><div><span class="lbl">TYPE</span><div class="seg small" id="t-tag"><button type="button" data-v="work" aria-pressed="true">Work</button><button type="button" data-v="personal" aria-pressed="false">Personal</button></div></div><label class="flabel">Client (optional)<input id="t-client" class="field" list="clientlist" placeholder="e.g. God Studio"></label></div>
+  <div><span class="lbl">PRIORITY</span><div class="seg small" id="t-prio"><button type="button" data-v="normal" aria-pressed="true">Normal</button><button type="button" data-v="urgent" aria-pressed="false">Urgent</button></div></div>
+  <label class="flabel">Description (optional)<textarea id="t-note" class="field" rows="2" placeholder="e.g. Need to post daily across all social media" style="height:auto;padding-top:12px;resize:vertical"></textarea></label>
   <button class="btn">Save</button>
  </form>
 </div>
@@ -654,7 +670,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.20.2"</script>
+<script>window.KAL_BUNDLE="2026.12.20.3"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -734,7 +750,7 @@ function normDoc(id,v){
     const history=Array.isArray(v.history)?v.history.filter(h=>h&&typeof h.ts==="number"&&typeof h.type==="string").map(h=>({ts:h.ts,type:String(h.type),text:String(h.text||""),from:Number(h.from)||null,to:Number(h.to)||null,a:Number(h.a)||null})):[];
     const log=Array.isArray(v.log)?v.log.filter(x=>x&&typeof x.ts==="number").map(x=>({ts:x.ts,field:String(x.field||""),from:String(x.from??""),to:String(x.to??"")})):[];
     return {id,kind,dir,reason:okR.includes(v.reason)?v.reason:(v.txId?"shared":(dir==="in"?"lent":"borrowed")),who:String(v.who||"Someone"),amount:Number(v.amount)||0,due:Number(v.due)||Date.now(),allDay:!!v.allDay,note:String(v.note||""),done:!!v.done,doneTs:Number(v.doneTs)||null,payments,history,log,created:Number(v.created)||null,txDate:Number(v.txDate)||Number(v.created)||null,method:METHODS.includes(v.method)?v.method:"",bad:!!v.bad,badTs:Number(v.badTs)||null,txId:v.txId?String(v.txId):null}}
-  if(kind==="task")return {id,kind,title:String(v.title||"Task"),at:Number(v.at)||Date.now(),allDay:!!v.allDay,done:!!v.done,doneTs:Number(v.doneTs)||null,tag:v.tag==="personal"?"personal":"work",client:v.client?String(v.client):""};
+  if(kind==="task")return {id,kind,title:String(v.title||"Task"),at:Number(v.at)||Date.now(),allDay:!!v.allDay,done:!!v.done,doneTs:Number(v.doneTs)||null,tag:v.tag==="personal"?"personal":"work",client:v.client?String(v.client):"",prio:v.prio==="urgent"?"urgent":"normal",note:v.note?String(v.note):""};
   return null;
 }
 function loadLocal(){const a=LS.get("kx2",null);for(const o of (a||LS.get("kx_items",[]))){const d=normDoc(o.id,o);if(d)docs.set(d.id,d)}}
@@ -1226,7 +1242,11 @@ function analyzeMoney(raw){
   return {page:"money",type,items,noAmt,ts,share,method:detectMethod(l),text,sub:sb};
 }
 function analyzePlan(raw,forceDay){
-  const text=fixNames(String(raw||"").trim());if(!text)return null;const w=parseWhen(text);
+  let src=String(raw||"").trim(),note="",prio="normal";
+  {const m=src.match(/\s+(?:-|–|—)\s+(.+)$|\s*\b(?:note|details?|description)\s*[:\-]\s*(.+)$/i);if(m){note=(m[1]||m[2]).trim();src=src.slice(0,m.index).trim()}}
+  if(/\b(urgent|urgently|asap|important|high priority|priority)\b/i.test(src)){prio="urgent";src=src.replace(/\s*\b(very\s+)?(urgent|urgently|asap|important|high priority|priority)\b\s*/ig," ").replace(/\s+/g," ").trim()}
+  if(note)note=note.charAt(0).toUpperCase()+note.slice(1);
+  const text=fixNames(src);if(!text)return null;const w=parseWhen(text);
   let at=w?w.ts:(forceDay?forceDay+9*36e5:sod(Date.now())+9*36e5),allDay=!(w&&w.hasTime);
   if(forceDay&&!(w&&w.hasDate))at=forceDay+(w&&w.hasTime?(w.ts-sod(w.ts)):9*36e5);
   /* a date a few weeks back means this year (shows as overdue), not the same day next year */
@@ -1237,7 +1257,7 @@ function analyzePlan(raw,forceDay){
   const client=personal?"":findClient(title);
   /* the client stays in the title ("Meeting with NOF"); it is highlighted when shown */
   const tag=personal?"personal":client||/\b(website|post|poster|hosting|invoice|client|design|meeting|project|quote|quotation|deliver|printing|ads|campaign|shoot|payment|report|seo|social media)\b/i.test(title)?"work":"work";
-  return {page:"plan",title,at,allDay,client,tag,hasDate:!!(w&&w.hasDate)||!!forceDay,text};
+  return {page:"plan",title,at,allDay,client,tag,prio,note,hasDate:!!(w&&w.hasDate)||!!forceDay,text};
 }
 function candDues(who){if(!who)return [];const k=flat(who);return list("due").filter(d=>!d.done&&!d.bad&&(flat(d.who)===k||simi(d.who,who)>=.8||(k.length>=3&&(flat(d.who).startsWith(k)||k.startsWith(flat(d.who))))))}
 function splitDates(text){const l=text.toLowerCase();
@@ -1352,7 +1372,7 @@ async function commitMoney(a,sec){
     if(w&&w.hasDate&&a.share.who)await saveDue({...draft,due:w.ts,allDay:!w.hasTime},true);else openDue(null,draft,["date"].concat(a.share.who?[]:["who"]))}
   return true}
 async function commitPlan(a,sec,quiet){
-  if(!a)return false;const t={id:uid("r_"),kind:"task",title:a.title,at:a.at,allDay:a.allDay,done:false,doneTs:null,tag:a.tag,client:a.client};
+  if(!a)return false;const t={id:uid("r_"),kind:"task",title:a.title,at:a.at,allDay:a.allDay,done:false,doneTs:null,tag:a.tag,client:a.client,prio:a.prio||"normal",note:a.note||""};
   last=[t];await put(t);if(a.client)addClient(a.client);
   if(!quiet)toast(`Planned: ${t.title}${t.client?" · "+t.client:""} · ${whenLabel(t.at,t.allDay)}`,{cal:gcal(t.title,t.at,"",t.allDay)});
   hint(sec,"Added. Say or type the next one.");
@@ -1578,7 +1598,7 @@ async function undoPayment(dueId,i){const d=docs.get(dueId);if(!d)return;const p
 /* ================= task sheet ================= */
 let editTask=null;
 seg($("#t-tag"));
-function openTask(t,day){editTask=t||null;const at=t?t.at:(day||addDays(sod(Date.now()),1)+9*36e5);$("#t-title").value=t?t.title:"";$("#t-day").value=dayStr(at);$("#t-time").value=t&&!t.allDay?tm(at):"";setSeg($("#t-tag"),t?t.tag:"work");$("#t-client").value=t?t.client:"";renderClients();
+function openTask(t,day){editTask=t||null;const at=t?t.at:(day||addDays(sod(Date.now()),1)+9*36e5);$("#t-title").value=t?t.title:"";$("#t-day").value=dayStr(at);$("#t-time").value=t&&!t.allDay?tm(at):"";setSeg($("#t-tag"),t?t.tag:"work");$("#t-client").value=t?t.client:"";setSeg($("#t-prio"),t&&t.prio==="urgent"?"urgent":"normal");$("#t-note").value=t?(t.note||""):"";renderClients();
   $("#th").textContent=t?"Edit task":"New task";$("#t-del").hidden=!t;$("#taskSheet").hidden=false;setTimeout(()=>$("#t-title").focus(),40)}
 /* "10", "10am", "10.30 pm", "22:00" → "HH:MM" */
 function parseTimeText(v){v=String(v||"").trim().toLowerCase().replace(/\./g,":").replace(/\s+/g,"");if(!v)return "";
@@ -1588,7 +1608,7 @@ function parseTimeText(v){v=String(v||"").trim().toLowerCase().replace(/\./g,":"
   return String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")}
 $("#taskf").addEventListener("submit",async e=>{e.preventDefault();const t=parseTimeText($("#t-time").value);if(t===null){toast("Time looks wrong. Try 10:00 am or 4 pm.",{noUndo:true});$("#t-time").focus();return}const at=fromDayTime($("#t-day").value,t||null);if(at==null)return;
   const cl=$("#t-client").value.trim();if(cl)addClient(cl);
-  const o={id:editTask?editTask.id:uid("r_"),kind:"task",title:$("#t-title").value.trim()||"Task",at,allDay:!t,done:editTask?editTask.done:false,doneTs:editTask?editTask.doneTs:null,tag:cl?"work":(getSeg($("#t-tag"))||"work"),client:cl};
+  const o={id:editTask?editTask.id:uid("r_"),kind:"task",title:$("#t-title").value.trim()||"Task",at,allDay:!t,done:editTask?editTask.done:false,doneTs:editTask?editTask.doneTs:null,tag:cl?"work":(getSeg($("#t-tag"))||"work"),client:cl,prio:getSeg($("#t-prio"))==="urgent"?"urgent":"normal",note:$("#t-note").value.trim()};
   const wasNew=!editTask;close("#taskSheet");await put(o);if(wasNew)formSaved();if(wasNew){last=[o];toast(`Planned: ${o.title} · ${whenLabel(at,o.allDay)}`,{cal:gcal(o.title,at,"",o.allDay)})}});
 $("#t-del").addEventListener("click",()=>{if(!editTask)return;const t=editTask;confirmDelete(t.title,async()=>{close("#taskSheet");await del(t.id);toast("Removed",{noUndo:true})})});
 function close(s){$(s).hidden=true;if(s==="#detSheet")detId=null}
@@ -1631,14 +1651,16 @@ const tagLabel=t=>t.client||(t.tag==="personal"?"Personal":"Work");
 const TICN={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',rupee:'<path d="M7 5h10M7 9h10M7 5c5 0 7 2 7 4.5S12 14 8 14l7 6"/>',gift:'<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'};
 function taskIcon(t){const l=t.title.toLowerCase();const k=/\bcall|phone\b/.test(l)?"phone":/\bmeet|meeting|visit\b/.test(l)?"people":/\bpost|shoot|photo|reel|video\b/.test(l)?"camera":/website|hosting|design|seo|domain|app\b/.test(l)?"screen":/pay|payment|invoice|collect|money|bill/.test(l)?"rupee":/invite|wedding|birthday|gift|function/.test(l)?"gift":"list";
   return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TICN[k]}</svg>`}
+const IC_FLAG='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h11l-2.5 4.5L19 13H8z"/></svg>';
+const IC_CLOCK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const IC_CAL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 function stackCard(t,i,showDate){const now=Date.now(),today=sod(now),late=!t.done&&(t.allDay?sod(t.at)<today:t.at<now);
-  const st=t.done?["Done","ok"]:late?["Overdue","bad"]:sod(t.at)===today?["Today","now"]:sod(t.at)===addDays(today,1)?["Tomorrow","soon"]:["Upcoming","up"];
-  const when=(showDate||sod(t.at)!==today?absDate(t.at):"Today")+(t.allDay?"":" · "+tm(t.at));
-  const cd=!t.done&&!t.allDay&&(late||t.at-now<864e5)?`<span class="tcd ${late?"late":""}" data-cd="${esc(t.id)}">${esc(cdText(t))}</span>`:"";
-  return `<div class="tcard ${t.done?"tdone":""} ${late?"tlate":""}"><button class="tmain2" data-act="task" data-id="${esc(t.id)}"><span class="ttl">${hiTitle(t)}</span>
-    <span class="tpills"><span class="tp ${st[1]}">${st[0]}</span><span class="tp tag">${esc(t.client&&new RegExp(escRe(t.client),"i").test(t.title||"")?(t.tag==="personal"?"Personal":"Work"):tagLabel(t))}</span></span>
-    <span class="tfoot"><span class="tdate"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${esc(when)}</span>${cd}</span></button>
-    <button class="tchk" data-act="done" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}
+  const day=sod(t.at)===today?"Today":sod(t.at)===addDays(today,1)?"Tomorrow":new Date(t.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+  const urg=t.prio==="urgent";
+  return `<div class="tcard3 ${t.done?"tdone":""} ${late?"tlate":""}">
+    <div class="tmeta3"><span class="prio ${urg?"urg":"norm"}">${IC_FLAG}${urg?"Urgent":"Normal"}</span>${t.allDay?"":`<span class="mi">${IC_CLOCK}${esc(tm(t.at).replace(":00 "," ").replace(" ",""))}</span>`}<span class="mi ${late?"late":""}">${IC_CAL}${esc(day)}${late?" · overdue":""}</span></div>
+    <div class="trow3"><button class="tchk3" data-act="done" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <button class="tmain3" data-act="task" data-id="${esc(t.id)}"><span class="ttl3">${hiTitle(t)}</span>${t.note?`<span class="tnote3">${esc(t.note)}</span>`:""}</button></div></div>`}
 const stack=(arr,showDate)=>`<div class="tlist">${arr.map((t,i)=>stackCard(t,i,showDate)).join("")}</div>`;
 function planCard(t){const late=!t.done&&t.at<Date.now();
   return `<div class="pcard ${t.done?"pdone":late?"plate":""}"><button class="pmain" data-act="task" data-id="${esc(t.id)}"><span class="ptag ${t.client?"":t.tag}">${esc(tagLabel(t))}</span><b class="ptime">${esc(tm(t.at))}</b><span class="pcd" data-cd="${esc(t.id)}">${esc(cdText(t))}</span><span class="ptitle">${esc(t.title)}</span></button><button class="pbtn" data-act="done" data-id="${esc(t.id)}">${t.done?"Undo":"✓ Done"}</button></div>`}
@@ -1719,7 +1741,7 @@ function hiTitle(t){let h=esc(t.title||"");const names=[...new Set([t.client,...
   if(!names.length)return h;const re=new RegExp("(^|[^A-Za-z0-9])("+names.map(n=>escRe(esc(n))).join("|")+")(?=$|[^A-Za-z0-9])","gi");
   return h.replace(re,(m,a,b)=>a+'<mark class="clh">'+b+'</mark>')}
 $("#moreTask").addEventListener("click",()=>{const q=$("#q-plan"),a=q.value.trim()?analyzePlan(q.value):null;
-  openTask(null,a?a.at:sod(Date.now())+9*36e5);if(a){$("#t-title").value=a.title;if(!a.allDay)$("#t-time").value=tm(a.at);if(a.client)$("#t-client").value=a.client;setSeg($("#t-tag"),a.tag||"work")}});
+  openTask(null,a?a.at:sod(Date.now())+9*36e5);if(a){$("#t-title").value=a.title;if(!a.allDay)$("#t-time").value=tm(a.at);if(a.client)$("#t-client").value=a.client;setSeg($("#t-tag"),a.tag||"work");setSeg($("#t-prio"),a.prio||"normal");if(a.note)$("#t-note").value=a.note}});
 function render(){
   {const qd=document.getElementById("q-due");if(qd)qd.placeholder=dueDir==="out"?"Add your pay":"Add your due";}
   /* money */

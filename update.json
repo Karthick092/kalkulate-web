@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.20.2",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.2.zip",
-  "checksum": "997894074f755c58add4c27edf11191f0eb420e721ab209290a4d82b4f05a7b5",
-  "notes": "Clear balance for part payments in Dues",
+  "bundle": "2026.12.20.3",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.3.zip",
+  "checksum": "bd094359c161dc86d159822a944e6c3f565539f0e6655587183a094d083dcab9",
+  "notes": "New task card design with priority and description",
   "minNative": 25,
   "apk": {
-    "code": 26,
-    "version": "1.0.26",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.26.apk"
+    "code": 27,
+    "version": "1.0.27",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.27.apk"
   }
 }
