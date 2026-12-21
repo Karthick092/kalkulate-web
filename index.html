@@ -670,7 +670,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.20.4"</script>
+<script>window.KAL_BUNDLE="2026.12.21.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1835,7 +1835,7 @@ $("#scanBill").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanBil
 $("#scanList").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanList():toast(whyNo("Scanning"),{noUndo:true}));
 document.addEventListener("click",e=>{const m=e.target.closest(".qmic");if(m&&!micOK)toast(whyNo("Voice"),{noUndo:true})});
 
-window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames,planDigest,dueDigest,moneyDigest,digestNote,sod};
+window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames,planDigest,dueDigest,moneyDigest,digestNote,sod,taskAction,snoozeNote,scheduleAll};
 boot();
 
 /* ================= voice: mic beside every Add (fills the box; you press Add) ================= */
@@ -1909,6 +1909,19 @@ const TASK_PRE=[30,15,1];const preLabel=m=>m===1?"In 1 minute":`In ${m} minutes`
 /* Summary card: list layout when there are lines (Android shows up to ~5, rest as "+N more"). */
 function digestNote(id,X,ch,icon,when,tab){const o={...NBASE,id,title:X.title,body:X.body,largeIcon:icon,channelId:ch,group:ch,schedule:when,extra:{tab}};
   if(X.lines&&X.lines.length){o.inboxList=X.lines.slice(0,6);if(X.lines.length>6)o.summaryText=`+${X.lines.length-6} more`}else o.largeBody=X.body;return o}
+function snoozeNote(t,at){return {...NBASE,id:hashId(t.id+":snz"),title:t.title,body:`Snoozed · task at ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",group:"task-"+t.id,actionTypeId:"TASK",
+  schedule:{at:new Date(at),allowWhileIdle:true},extra:{tab:"plan",task:t.id}}}
+/* "Mark done" / "Snooze 10 min" on a task reminder. Android opens the app for the tap, so if the app
+   wasn't already open we do the job and send it straight back to the background. */
+let appFront=false,appFrontAt=0,appAwayAt=0;
+async function taskAction(act,tid,tries=0){const t=docs.get(tid);
+  if(!t){if(tries<30)return setTimeout(()=>taskAction(act,tid,tries+1),500);return}
+  const LN=KN.LocalNotifications,ids=[...TASK_PRE.map(m=>hashId(t.id+":"+m)),hashId(t.id+":snz")];
+  const snz=LS.get("kx_snz",{});delete snz[t.id];
+  try{await LN.cancel({notifications:ids.map(id=>({id}))})}catch(e){}
+  if(act==="done"){LS.set("kx_snz",snz);if(!t.done)await Promise.race([put({...t,done:true,doneTs:Date.now()}),new Promise(r=>setTimeout(r,4000))]);toast(`Done: ${t.title}`,{noUndo:true})}
+  else{const at=Date.now()+10*6e4;snz[t.id]=at;LS.set("kx_snz",snz);try{await LN.schedule({notifications:[snoozeNote(t,at)]})}catch(e){}toast(`Snoozed till ${tm(at)}: ${t.title}`,{noUndo:true})}
+  return true}
 async function scheduleAll(){
   if(!isNative||!curUser)return;const LN=KN.LocalNotifications;
   try{
@@ -1928,8 +1941,10 @@ async function scheduleAll(){
       /* 30, 15 and 1 minute before (none at the exact time). Each one removes itself when the next is due,
          so a task never shows more than one reminder. Android allows ~500 alarms, so cap them. */
       TASK_PRE.forEach((m,k)=>{const at=t.at-m*6e4,next=TASK_PRE[k+1];if(at>now+2e4&&pre<330){pre++;
-        arr.push({...NBASE,id:hashId(t.id+":"+m),title:t.title,body:`${preLabel(m)} · ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",group:"task-"+t.id,schedule:{at:new Date(at),allowWhileIdle:true},
-          extra:{tab:"plan",timeoutAfter:next!==undefined?(m-next)*6e4-3e3:20*6e4}})}})}
+        arr.push({...NBASE,id:hashId(t.id+":"+m),title:t.title,body:`${preLabel(m)} · ${tm(t.at)}${t.client?" · "+t.client:""}`,channelId:"items",group:"task-"+t.id,actionTypeId:"TASK",schedule:{at:new Date(at),allowWhileIdle:true},
+          extra:{tab:"plan",task:t.id,timeoutAfter:next!==undefined?(m-next)*6e4-3e3:20*6e4}})}})}
+    const snz=LS.get("kx_snz",{});for(const [tid,at] of Object.entries(snz)){const t=docs.get(tid);if(!t||t.done||at<=now+2e4){delete snz[tid];continue}
+      arr.push(snoozeNote(t,at))}LS.set("kx_snz",snz);
     for(const d of list("due"))if(!d.done&&!d.bad&&!d.allDay&&d.due>now&&d.due<now+30*864e5){timed++;arr.push({...NBASE,id:hashId(d.id),title:dueTitle(d),body:d.note||"Due now",channelId:"items",schedule:{at:new Date(d.due),allowWhileIdle:true},extra:{tab:"due",id:d.id}})}
     if(arr.length)await LN.schedule({notifications:arr});
     nstat(`Reminders on: 6 am and 6 pm summaries, and each timed task 30, 15 and 1 minute before${timed?` (${timed} coming up)`:""}.`);
@@ -2007,7 +2022,12 @@ async function nativeInit(){
       await LN.createChannel({id:"items",name:"Timed reminders",description:"Tasks and payments with a set time",importance:5,visibility:1,vibration:true});
       try{await LN.deleteChannel({id:"digest"})}catch(e){}}catch(e){}
   try{const p=await LN.checkPermissions();if(p.display!=="granted")await askNotif();else scheduleAll()}catch(e){}
-  LN.addListener("localNotificationActionPerformed",a=>{const x=(a&&a.notification&&a.notification.extra)||{};if(x.tab)show(x.tab);if(x.id&&docs.has(x.id))openDetail(x.id)});
+  try{await LN.registerActionTypes({types:[{id:"TASK",actions:[{id:"done",title:"Mark done"},{id:"snooze",title:"Snooze 10 min"}]}]})}catch(e){}
+  LN.addListener("localNotificationActionPerformed",async a=>{const x=(a&&a.notification&&a.notification.extra)||{};
+    if((a.actionId==="done"||a.actionId==="snooze")&&x.task){const now=Date.now(),justCame=now-appFrontAt<3000,blip=appAwayAt>0&&appFrontAt-appAwayAt<1200;const wasOpen=appFront&&(!justCame||blip);await taskAction(a.actionId,x.task);
+      if(!wasOpen){try{await KN.App.minimizeApp()}catch(e){}}else show("plan");return}
+    if(x.tab)show(x.tab);if(x.id&&docs.has(x.id))openDetail(x.id)});
+  appFront=true;appFrontAt=Date.now();KN.App.addListener("appStateChange",st=>{appFront=!!st.isActive;if(appFront)appFrontAt=Date.now();else appAwayAt=Date.now()});
   KN.App.addListener("resume",()=>{render();scheduleAll()});
   KN.App.addListener("backButton",()=>{if(vs){stopVoice();return}const open=[...document.querySelectorAll(".sheet")].filter(s=>!s.hidden);
     if(open.length){const top=open.find(s=>s.classList.contains("pop"))||open[open.length-1];top.hidden=true;if(top.id==="detSheet")detId=null;return}

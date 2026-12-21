@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.20.4",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.20.4.zip",
-  "checksum": "8aa6ec3631830da9b726ceda3c68cd0c04e6b8388bff05d7ddf0dfebc73c4bdd",
-  "notes": "New notification design with pictures",
+  "bundle": "2026.12.21.1",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.21.1.zip",
+  "checksum": "ca8bb51181d56012422189f97263ee6320f1a1261ec89d925cbe94a709942573",
+  "notes": "Mark done and Snooze on task reminders",
   "minNative": 28,
   "apk": {
-    "code": 28,
-    "version": "1.0.28",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.28.apk"
+    "code": 29,
+    "version": "1.0.29",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.29.apk"
   }
 }
