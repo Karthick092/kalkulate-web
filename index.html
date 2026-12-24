@@ -677,7 +677,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.24.1"</script>
+<script>window.KAL_BUNDLE="2026.12.24.2"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1994,7 +1994,12 @@ let vs=null;
 /* voice: ONE session per tap. Rough words show live, the accurate final result replaces them.
    Pausing keeps listening. Tap the mic again to stop; the final text is kept, never thrown away. */
 function vText(st){return [st.base,...st.finals,st.part].filter(Boolean).join(" ").replace(/\s+/g," ").trim()}
-function vShow(st){const el=document.getElementById(st.target);if(!el)return;el.value=vText(st);if(!el.value)el.placeholder=st.stopping?"Finishing…":"Listening… speak now"}
+/* Words the phone should expect: client names, people in Dues, and common app words. */
+function voiceHints(){const set=new Set(["rupees","received","paid","pending","balance","remaining","tomorrow","today","meeting","collect payment","follow up","invoice","GPay","PhonePe","UPI","cash","urgent"]);
+  try{for(const c of (clients||loadClients()||[]))if(c&&c.name)set.add(c.name)}catch(e){}
+  for(const d of list("due"))if(d.who)set.add(d.who);for(const t of list("task"))if(t.client)set.add(t.client);
+  return [...set].filter(x=>x&&x.length<40).slice(0,250)}
+function vShow(st){const el=document.getElementById(st.target);if(!el)return;el.value=vText(st);if(!el.value)el.placeholder=st.stopping?"Finishing…":"Listening… stops after 10 s of silence"}
 function vUi(st,on){const btn=document.querySelector(`.qmic[data-target="${st.target}"]`),el=document.getElementById(st.target);
   if(btn){btn.classList.toggle("on",on);btn.setAttribute("aria-label",on?"Stop listening":"Speak")}
   if(el){el.classList.toggle("listening",on);if(!on&&st.ph!=null)el.placeholder=st.ph}}
@@ -2022,8 +2027,8 @@ async function setupNativeMic(){
       try{await KV.cancel()}catch(err){}vEnd("stopped")}
     try{let p=await KV.checkPermissions();if(p.mic!=="granted"){p=await KV.requestPermissions();if(p.mic!=="granted"){toast(VERR.permission,{noUndo:true});return}}}catch(err){}
     const el=document.getElementById(target);const st={target,base:el?el.value.trim():"",finals:[],part:"",stopping:false,ph:el?el.placeholder:null};vs=st;vUi(st,true);vShow(st);
-    st.cap=setTimeout(()=>{if(vs===st){try{KV.cancel()}catch(e){}vEnd("done")}},75000);
-    try{await KV.start({language:"en-IN"})}catch(err){if(vs===st)vEnd("error",VERR.other)}});
+    st.cap=setTimeout(()=>{if(vs===st){try{KV.cancel()}catch(e){}vEnd("done")}},190000);
+    try{await KV.start({language:"en-IN",hints:voiceHints()})}catch(err){if(vs===st)vEnd("error",VERR.other)}});
   document.addEventListener("submit",()=>{if(vs&&!vs.stopping){vs.stopping=true;try{KV.stop()}catch(e){}}},true);
 }
 async function doBackup(){const data=JSON.stringify({app:"kalkulate",v:2,at:Date.now(),learned,clients,docs:[...docs.values()]});const name="kalkulate-backup-"+dayStr(Date.now())+".json";

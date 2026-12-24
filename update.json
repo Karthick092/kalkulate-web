@@ -1,12 +1,12 @@
 {
-  "bundle": "2026.12.24.1",
-  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.24.1.zip",
-  "checksum": "865af1c1f94a9a9c6ab25893dbbf351c2fe6d1f01009abd0aa883b21a85e92cc",
-  "notes": "Countdown on tasks, several tasks from one voice message",
-  "minNative": 28,
+  "bundle": "2026.12.24.2",
+  "url": "https://karthick092.github.io/kalkulate-web/bundles/2026.12.24.2.zip",
+  "checksum": "115acdb704c5786dc17270700612deee3002086032aa50314bf0b0e03acdf13e",
+  "notes": "Voice waits for 10 s of silence, hears client names better",
+  "minNative": 31,
   "apk": {
-    "code": 30,
-    "version": "1.0.30",
-    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.30.apk"
+    "code": 31,
+    "version": "1.0.31",
+    "url": "https://karthick092.github.io/kalkulate-web/apk/Kalkulate-1.0.31.apk"
   }
 }
