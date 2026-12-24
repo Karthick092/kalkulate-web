@@ -379,13 +379,20 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 .prio{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:9px;padding:4px 9px;font-weight:700;font-size:12.5px;box-shadow:0 1px 2px rgba(30,10,60,.06)}
 .prio.urg{color:#d92d20}.prio.norm{color:#1570ef}
 .mi{display:inline-flex;align-items:center;gap:5px}.mi.late{color:#d92d20;font-weight:600}
-.trow3{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.trow3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
 .tchk3{width:26px;height:26px;border-radius:50%;border:2px solid #b9b3c9;background:#fff;color:transparent;display:grid;place-items:center;padding:0;margin-top:1px}
 .tchk3[aria-pressed=true]{background:#6c2bd9;border-color:#6c2bd9;color:#fff}
 .tmain3{border:0;background:none;padding:0;text-align:left;color:inherit;display:grid;gap:4px;min-width:0}
 .ttl3{font-size:16.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .tnote3{font-size:13.5px;color:#7b7590;line-height:1.4}
 .tcard3.tdone .ttl3{text-decoration:line-through;color:var(--soft)}.tcard3.tdone{opacity:.75}
+.cd3{align-self:center;flex:none;margin-left:6px;font-size:11.5px;font-weight:700;color:#6c2bd9;background:#efe7ff;border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd3.late{color:#c62828;background:#fde8e8}
+.qprev .multi span{background:none;padding:0;border-radius:0}
+.multi{flex:1 1 100%;background:#f6f1ff;border:1px solid #e3d6ff;border-radius:14px;padding:10px 12px;display:grid;gap:7px;font-size:13px}
+.multi>b{color:#6c2bd9;font-size:12.5px}.mrow{display:grid;grid-template-columns:20px 1fr;column-gap:8px;background:none;padding:0}
+.qprev .multi .mkn{grid-row:span 2;width:20px;height:20px;border-radius:50%;background:#6c2bd9;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.mkt{font-weight:600;color:#1d1530}.mkw{color:#7a7190;font-size:12px}
 </style>
 </head>
 <body>
@@ -670,7 +677,7 @@ mark.clh{background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-ra
 </div>
 <div id="toast" class="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button><button id="tundo">Undo</button><button id="tedit">Change</button><a id="tcal" target="_blank" rel="noopener" hidden>Calendar</a></div>
 
-<script>window.KAL_BUNDLE="2026.12.21.1"</script>
+<script>window.KAL_BUNDLE="2026.12.24.1"</script>
 <script src="native.js"></script>
 <script>
 {
@@ -1241,6 +1248,21 @@ function analyzeMoney(raw){
   if(sb&&items.length===1)items[0].name=sb.svc+" subscription";if(sb&&!items.length&&noAmt.length)noAmt[0]=sb.svc+" subscription";
   return {page:"money",type,items,noAmt,ts,share,method:detectMethod(l),text,sub:sb};
 }
+/* One long voice message → several tasks. Splits on "and then / also / next / after that", sentence
+   breaks, and on "and" when an action word follows ("…10 pm and collect payment from Priya").
+   A task said without its own date/time takes the previous task's ("…December 20 10 pm and collect from Priya"). */
+const TASK_VERB="(?:collect|call|meet|meeting|need|have|send|pay|visit|go|buy|post|follow|check|remind|book|schedule|submit|finish|complete|prepare|review|update|email|mail|message|whatsapp|text|discuss|talk|attend|get|make|fix|create|design|deliver|pick|drop|upload|share|arrange|plan|ask|tell|order|renew|print|shoot|edit|start|setup|set up|install|recover|recharge|transfer|give|take|bring|clean|reply|confirm|cancel|we need|i need|we have|i have|we should|i should|we must|i must)";
+function splitTasks(raw){let t=" "+String(raw||"").replace(/\s+/g," ").trim()+" ";
+  t=t.replace(/\s*(?:[.;!?]\s+|\n)/g," ¦ ")
+     .replace(/,?\s+\b(?:and\s+then|and\s+also|after\s+that|then|also|next|another\s+(?:task|one)(?:\s+is)?)\b[,]?\s+/gi," ¦ ")
+     .replace(new RegExp(",?\\s+and\\s+(?=(?:(?:then|also|please|we|i)\\s+)?"+TASK_VERB+"\\b)","gi")," ¦ ")
+     .replace(new RegExp(",\\s+(?="+TASK_VERB+"\\b)","gi")," ¦ ");
+  return t.split("¦").map(x=>x.trim().replace(/^(?:and|so|ok(?:ay)?|please)\s+/i,"").replace(/^(?:tell|say|add)(?:\s+(?:me|that|a\s+task))*\s+(?:that\s+|to\s+)?/i,"").replace(/[,\s]+$/,"").trim()).filter(x=>x.split(" ").length>=2)}
+function analyzeMulti(raw){const parts=splitTasks(raw);if(parts.length<2)return null;let prev=null;const out=[];
+  for(const p of parts){const a=analyzePlan(p);if(!a||!a.title)continue;
+    if(prev&&!parseWhen(fixNames(p))){a.at=prev.at;a.allDay=prev.allDay;a.hasDate=prev.hasDate;a.inherited=true}
+    out.push(a);prev=a}
+  return out.length>=2?out:null}
 function analyzePlan(raw,forceDay){
   let src=String(raw||"").trim(),note="",prio="normal";
   {const m=src.match(/\s+(?:-|–|—)\s+(.+)$|\s*\b(?:note|details?|description)\s*[:\-]\s*(.+)$/i);if(m){note=(m[1]||m[2]).trim();src=src.slice(0,m.index).trim()}}
@@ -1330,7 +1352,8 @@ function previewDue(a){if(!a)return "";
   return chips([{t:"Dues",c:"pg"},{t:a.dir==="in"?"To Receive":"To Pay",c:a.dir==="in"?"in":"outt"},a.who||null,a.amount?fmt(a.amount):null,RL[a.reason],a.method&&a.method,a.txDate&&sod(a.txDate)!==sod(Date.now())&&`on ${absDate(a.txDate)}`,a.due&&`expected ${whenLabel(a.due,a.allDay)}`,m.length&&{t:"Will ask: "+m.join(", "),c:"warn"}])}
 function previewOf(sec,text){
   if(!text.trim())return "";
-  if(sec==="plan"){const a=analyzePlan(text);return chips([{t:"Planner",c:"pg"},a.title,a.client||(a.tag==="personal"?"Personal":null),whenLabel(a.at,a.allDay)])}
+  if(sec==="plan"){const many=analyzeMulti(text);if(many)return `<div class="multi"><b>${many.length} tasks found</b>${many.map((a,i)=>`<div class="mrow"><span class="mkn">${i+1}</span><span class="mkt">${esc(a.title)}</span><span class="mkw">${esc(whenLabel(a.at,a.allDay))}${a.inherited?" (same time)":""}</span></div>`).join("")}</div>`;
+    const a=analyzePlan(text);return chips([{t:"Planner",c:"pg"},a.title,a.client||(a.tag==="personal"?"Personal":null),whenLabel(a.at,a.allDay)])}
   if(sec==="due")return previewDue(analyzeDue(text));
   const a=analyzeMoney(text);if(!a)return "";
   if(a.page==="due")return chips([{t:"Loan → goes to Dues, not spending",c:"warn"}])+previewDue(a.due);
@@ -1348,7 +1371,7 @@ async function submitQuick(sec){
   const inp=$("#q-"+sec),text=inp.value.trim();if(!text||busy)return;
   if(lastSubmit.t===text&&Date.now()-lastSubmit.at<4000)return;
   busy=true;const btn=document.querySelector(`[data-q=${sec}] .btn`);btn.disabled=true;
-  try{const r=sec==="money"?await commitMoney(analyzeMoney(text),sec):sec==="due"?await commitDue(analyzeDue(text),sec):await commitPlan(analyzePlan(text),sec);
+  try{const r=sec==="money"?await commitMoney(analyzeMoney(text),sec):sec==="due"?await commitDue(analyzeDue(text),sec):await commitPlanText(text,sec);
     if(r===true){lastSubmit={t:text,at:Date.now()};clearBox(sec)}else if(r==="form")pendingClear=sec;
   }catch(e){hint(sec,"Couldn't save ("+(e&&e.message||e)+"). Your text is kept, try again.",true)}
   finally{busy=false;btn.disabled=false}}
@@ -1378,6 +1401,9 @@ async function commitPlan(a,sec,quiet){
   hint(sec,"Added. Say or type the next one.");
   const d=sod(t.at),td=sod(Date.now());if(sec==="plan"){pv=d===td?"today":d===addDays(td,1)?"tomorrow":d<td?"overdue":"week";if(pv==="week")weekStart=mondayOf(t.at)}render();
   return true}
+async function commitPlanText(text,sec){const many=analyzeMulti(text);if(!many)return commitPlan(analyzePlan(text),sec);
+  const all=[];for(const a of many){await commitPlan(a,sec,true);all.push(...last)}last=all;
+  toast(`Added ${all.length} tasks: ${all.map(t=>t.title).join(", ")}`);hint(sec,"Added. Say or type the next ones.");return true}
 async function quickPlan(text,forceDay){return commitPlan(analyzePlan(text,forceDay),"plan")}
 async function commitDue(a,sec){
   if(!a)return false;
@@ -1643,6 +1669,9 @@ function taskRow(t,showDay){const over=!t.done&&(t.allDay?sod(t.at)<sod(Date.now
   <button class="main" data-act="task" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${over?"over":""}">${showDay?esc(dayLabel(t.at))+" · ":""}${t.allDay?"Any time":esc(tm(t.at))}${over&&showDay?" · overdue":""}</small></button>
   <span class="acts2">${t.done?"":`<a class="pill blue" target="_blank" rel="noopener" href="${esc(gcal(t.title,t.at,"",t.allDay))}">Calendar</a>`}</span></div>`}
 let pv="today",micOK=false;const MICSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function cd3Text(t){let d=Math.round((t.at-Date.now())/1e3);const late=d<0;d=Math.abs(d);const h=Math.floor(d/3600),m=Math.floor(d%3600/60),sx=d%60,days=Math.round(d/864e2);
+  if(late)return h>=24?`${Math.floor(h/24)}d late`:h?`${h}h ${m}m late`:`${Math.max(1,m)}m late`;
+  if(h>=48)return `Starts in ${days} days`;if(h>=24)return `Starts in 1 day ${h-24}h`;if(h)return `Starts in ${h}h ${m}m`;return m?`Starts in ${m}m ${String(sx).padStart(2,"0")}s`:`Starts in ${sx}s`}
 function cdText(t){if(t.done)return "Done ✓";const now=Date.now();if(t.allDay)return sod(t.at)<sod(now)?"Overdue":"Any time";let d=Math.round((t.at-now)/1e3);const late=d<0;d=Math.abs(d);
   const h=Math.floor(d/3600),m=Math.floor(d%3600/60),sx=d%60,p=n=>String(n).padStart(2,"0");
   if(late)return h>=24?`${Math.floor(h/24)}d late`:h?`${h}h ${p(m)}m late`:`${m}m late`;
@@ -1660,7 +1689,7 @@ function stackCard(t,i,showDate){const now=Date.now(),today=sod(now),late=!t.don
   return `<div class="tcard3 ${t.done?"tdone":""} ${late?"tlate":""}">
     <div class="tmeta3"><span class="prio ${urg?"urg":"norm"}">${IC_FLAG}${urg?"Urgent":"Normal"}</span>${t.allDay?"":`<span class="mi">${IC_CLOCK}${esc(tm(t.at).replace(":00 "," ").replace(" ",""))}</span>`}<span class="mi ${late?"late":""}">${IC_CAL}${esc(day)}${late?" · overdue":""}</span></div>
     <div class="trow3"><button class="tchk3" data-act="done" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done?"Mark not done":"Mark done"}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-      <button class="tmain3" data-act="task" data-id="${esc(t.id)}"><span class="ttl3">${hiTitle(t)}</span>${t.note?`<span class="tnote3">${esc(t.note)}</span>`:""}</button></div></div>`}
+      <button class="tmain3" data-act="task" data-id="${esc(t.id)}"><span class="ttl3">${hiTitle(t)}</span>${t.note?`<span class="tnote3">${esc(t.note)}</span>`:""}</button>${!t.done&&!t.allDay?`<span class="cd3 ${late?"late":""}" data-cd3="${esc(t.id)}">${esc(cd3Text(t))}</span>`:""}</div></div>`}
 const stack=(arr,showDate)=>`<div class="tlist">${arr.map((t,i)=>stackCard(t,i,showDate)).join("")}</div>`;
 function planCard(t){const late=!t.done&&t.at<Date.now();
   return `<div class="pcard ${t.done?"pdone":late?"plate":""}"><button class="pmain" data-act="task" data-id="${esc(t.id)}"><span class="ptag ${t.client?"":t.tag}">${esc(tagLabel(t))}</span><b class="ptime">${esc(tm(t.at))}</b><span class="pcd" data-cd="${esc(t.id)}">${esc(cdText(t))}</span><span class="ptitle">${esc(t.title)}</span></button><button class="pbtn" data-act="done" data-id="${esc(t.id)}">${t.done?"Undo":"✓ Done"}</button></div>`}
@@ -1714,7 +1743,7 @@ function renderPlan(openTasks,openDues,today){
         <form class="dayadd" data-d="${ds}"><input id="da-${ds}" aria-label="Add for ${new Date(ds).toLocaleDateString("en-IN",{weekday:"long"})}" placeholder="Add task"><button type="button" class="iconb qmic sm" data-target="da-${ds}" aria-label="Speak a task">${MICSVG}</button><button>Add</button></form></div>`}
     $("#week").innerHTML=html}
 }
-setInterval(()=>{if(tab!=="plan")return;for(const el of document.querySelectorAll("[data-cd]")){const t=docs.get(el.dataset.cd);if(t){const v=cdText(t);if(el.textContent!==v)el.textContent=v;const card=el.closest(".pcard");if(card&&!t.done&&t.at<Date.now()&&!card.classList.contains("plate"))render()}}},1000);
+setInterval(()=>{if(tab!=="plan")return;for(const el of document.querySelectorAll("[data-cd3]")){const t=docs.get(el.dataset.cd3);if(!t)continue;const v=cd3Text(t);if(el.textContent!==v)el.textContent=v;if(t.at<Date.now()&&!el.classList.contains("late"))render()}for(const el of document.querySelectorAll("[data-cd]")){const t=docs.get(el.dataset.cd);if(t){const v=cdText(t);if(el.textContent!==v)el.textContent=v;const card=el.closest(".pcard");if(card&&!t.done&&t.at<Date.now()&&!card.classList.contains("plate"))render()}}},1000);
 function fmtK(n){n=Math.round(n);return n>=1e5?"₹"+(n/1e5).toFixed(n>=1e6?0:1).replace(/\.0$/,"")+"L":n>=1e4?"₹"+(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":fmt(n)}
 
 /* ---------- desktop app (installable web app) ---------- */
@@ -1835,7 +1864,7 @@ $("#scanBill").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanBil
 $("#scanList").addEventListener("click",()=>isNative&&KN.DocumentScanner?scanList():toast(whyNo("Scanning"),{noUndo:true}));
 document.addEventListener("click",e=>{const m=e.target.closest(".qmic");if(m&&!micOK)toast(whyNo("Voice"),{noUndo:true})});
 
-window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames,planDigest,dueDigest,moneyDigest,digestNote,sod,taskAction,snoozeNote,scheduleAll};
+window.__kal={get docs(){return docs},analyzeDue,analyzeMoney,subInfo,analyzePlan,previewOf,getSeg,fixNames,planDigest,dueDigest,moneyDigest,digestNote,sod,splitTasks,analyzeMulti,taskAction,snoozeNote,scheduleAll};
 boot();
 
 /* ================= voice: mic beside every Add (fills the box; you press Add) ================= */
